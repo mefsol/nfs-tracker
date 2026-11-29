@@ -9,9 +9,7 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Montserrat:wght@400;700;900&display=swap');
 
-        /* ТЕМЫ */
         :root {
-            /* Темная тема (по умолчанию) */
             --bg-dark: #08080a;
             --bg-gradient: radial-gradient(circle at 50% 50%, #0a0000 0%, #050505 60%, #1a0000 100%);
             --bg-panel: rgba(20, 12, 12, 0.6);
@@ -30,7 +28,6 @@
         }
 
         body.light-theme {
-            /* Светлая тема */
             --bg-dark: #f4f4f9;
             --bg-gradient: radial-gradient(circle at 50% 50%, #ffffff 0%, #e6e6e6 100%);
             --bg-panel: rgba(255, 255, 255, 0.85);
@@ -92,7 +89,6 @@
             transition: background 0.4s ease;
         }
 
-        /* КНОПКА ТЕМЫ */
         .theme-toggle {
             position: absolute;
             top: 20px;
@@ -111,7 +107,6 @@
         }
         .theme-toggle:hover { transform: scale(1.1); border-color: var(--accent-red); }
 
-        /* СТАРТОВЫЙ ЭКРАН */
         .start-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: var(--bg-dark);
@@ -258,7 +253,7 @@
         }
         .btn-finish:hover { background: #ff1a1a; box-shadow: 0 10px 30px var(--accent-glow); }
 
-        .live-btn-container { display: flex; justify-content: center; margin-bottom: 10px; }
+        .live-btn-container { display: flex; justify-content: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap;}
         .btn-live {
             background: linear-gradient(90deg, #cc0000, #ff4400); color: white;
             font-family: 'Oswald'; font-size: 14px; padding: 8px 20px; border: none; border-radius: 20px;
@@ -266,8 +261,15 @@
             display: flex; align-items: center; gap: 5px; transition: 0.3s;
         }
         .btn-live:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(204,0,0,0.8); }
+        
+        .btn-vk {
+            background: linear-gradient(90deg, #0077FF, #0055cc); color: white;
+            font-family: 'Oswald'; font-size: 14px; padding: 8px 20px; border: none; border-radius: 20px;
+            cursor: pointer; box-shadow: 0 0 15px rgba(0,119,255,0.5); font-weight: bold;
+            display: flex; align-items: center; gap: 5px; transition: 0.3s;
+        }
+        .btn-vk:hover { transform: scale(1.05); box-shadow: 0 0 25px rgba(0,119,255,0.8); }
 
-        /* ПРАВАЯ ПАНЕЛЬ */
         .right-panel {
             width: 420px; background: var(--nav-bg); backdrop-filter: blur(15px);
             display: flex; flex-direction: column; overflow: hidden;
@@ -332,7 +334,6 @@
         footer a { color: var(--text-muted); text-decoration: none; transition: 0.3s;}
         footer a:hover { color: var(--accent-red); }
 
-        /* МОДАЛКИ */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 100;
@@ -346,7 +347,6 @@
         .modal-input { width: 100%; padding: 10px; margin-bottom: 15px; background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-main); font-size: 18px; text-align: center; }
         .modal-btn { background: var(--accent-red); color: white; padding: 12px; width: 100%; border: none; cursor: pointer; font-weight: bold; }
 
-        /* МОБИЛЬНАЯ ВЕРСИЯ */
         @media (max-width: 900px) {
             .main-content { flex-direction: column; }
             .left-panel { padding: 15px; }
@@ -360,7 +360,6 @@
             .theme-toggle { top: 10px; right: 10px; }
         }
 
-        /* --- СТИЛИ ДЛЯ LIVE ТАБЛО --- */
         .viewer-mode { background: var(--bg-gradient) !important; }
         .viewer-container {
             display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
@@ -405,7 +404,6 @@
     
     <div class="main-content" id="app-content">
         <div class="left-panel" id="main-panel">
-            <!-- Переключатель темы -->
             <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Сменить тему">🌙</button>
 
             <div class="start-screen" id="startScreen">
@@ -455,6 +453,7 @@
 
             <div class="live-btn-container">
                 <button class="btn-live" id="live-btn" onclick="startLiveBroadcast()">🔴 Включить LIVE-ТАБЛО</button>
+                <button class="btn-vk" onclick="manualSendToVK()">📢 Отправить в ВК</button>
             </div>
 
             <div class="vs-container">
@@ -587,6 +586,37 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // === НАСТРОЙКИ ВК ===
+        const VK_TOKEN = "vk1.a.-uSSvp9B3g40rY0818HvRCqm8UT3UQXEmfWff4CoupYNLYEH6WWxzvVna-EEua2MbxqBOCbwFSNHTZ723Y2wrbKBOOTyNfVZfsM3Ds3uO5G17LFbNPmNqinZQR5tVuAhetFwXUsRKKKM74_-lvUxGkmeQkKtpHIwyuzOHgmk8k6YH62NY8jlOhYTp_fhSoclVr3AyVBeoFycH50ZL9CCEQ";
+        const VK_PEER_ID = "2000000306";
+
+        async function sendToVK(messageText) {
+            const url = `https://api.vk.com/method/messages.send?peer_id=${VK_PEER_ID}&message=${encodeURIComponent(messageText)}&random_id=${Math.floor(Math.random()*100000)}&access_token=${VK_TOKEN}&v=5.199`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if(data.error) {
+                    console.error("Ошибка ВК:", data.error);
+                    // alert("Ошибка ВК: " + data.error.error_msg); // Раскомментируй, если нужно видеть ошибки
+                } else {
+                    console.log("Сообщение успешно отправлено в ВК");
+                }
+            } catch (e) {
+                console.error("CORS блокировка или нет интернета", e);
+            }
+        }
+
+        window.manualSendToVK = function() {
+            const scoreNfs = document.getElementById('score-nfs').value;
+            const scoreEnemy = document.getElementById('score-enemy').value;
+            const roster = getRosterString().replace(/<[^>]*>/g, '');
+            
+            const text = `📢 ТЕКУЩИЙ СЧЕТ\nПротив: ${currentEnemyGuild || 'Не выбран'}\nСчет: ${scoreNfs} : ${scoreEnemy}\nСостав: ${roster}`;
+            sendToVK(text);
+            alert("Сводка отправлена в ВК!");
+        }
 
         // === ЛОГИКА ТЕМЫ ===
         const themeToggleBtn = document.getElementById('theme-toggle');
@@ -930,6 +960,11 @@
             renderCurrentRounds();
             updateLiveSession();
             
+            // ОТПРАВКА В ВК
+            let cleanRoster = rosterString.replace(/<[^>]*>/g, '');
+            let vkText = `🔥 НОВЫЙ РАУНД!\n⚔️ NFS vs ${currentEnemyGuild}\n🏆 Счет раунда: ${scoreNfs} : ${scoreEnemy}\n👥 Состав: ${cleanRoster}\n${isDrop ? '⚠️ Не 8/8\n' : ''}📊 Общий счет: ${document.getElementById('score-nfs').value} : ${document.getElementById('score-enemy').value}`;
+            sendToVK(vkText);
+            
             document.getElementById('player-drop').checked = false;
         };
 
@@ -1020,6 +1055,18 @@
                     document.getElementById('live-btn').style.background = "";
                     document.getElementById('live-btn').style.color = "";
                 }
+                
+                // ОТПРАВКА ИТОГА В ВК
+                let cleanRoster = finalRoster.replace(/<[^>]*>/g, '');
+                let vkText = `🏆 МАТЧ ЗАВЕРШЕН!\n\n⚔️ NFS vs ${currentEnemyGuild}\n📊 Итоговый счет: ${totalNfs} : ${totalEnemy}\n🎮 Раундов: ${currentSessionRounds.length}\n👥 Состав: ${cleanRoster}\n${currentSessionRounds.some(r => r.isDrop) ? '⚠️ Были вылеты (не 8/8)\n' : ''}\n— — — — — — — — — —\n`;
+                
+                // Добавляем все раунды в итоговое сообщение
+                let reversedRounds = [...currentSessionRounds].reverse();
+                reversedRounds.forEach((r, i) => {
+                    vkText += `Раунд ${i+1} [${r.time}]: ${r.nfs} : ${r.enemy}\n`;
+                });
+
+                sendToVK(vkText);
                 switchTab('finished');
             } catch (e) { alert("Ошибка!"); }
         };
