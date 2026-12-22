@@ -62,10 +62,10 @@
             position: fixed; top: 0; left: 0;
             width: 100%; height: 100%;
             z-index: 0; pointer-events: none;
-            opacity: 0.6;
+            opacity: 0.85;
             transition: opacity 0.4s;
         }
-        body.light-theme #stars-canvas { opacity: 0.05; }
+        body.light-theme #stars-canvas { opacity: 0.12; }
 
         .main-content {
             display: flex;
@@ -86,6 +86,12 @@
             overflow-y: auto;
             background: var(--bg-panel);
             transition: background 0.4s ease;
+            animation: panelPulse 9s ease-in-out infinite;
+        }
+
+        @keyframes panelPulse {
+            0%, 100% { box-shadow: inset 0 0 120px rgba(204,0,0,0.04); }
+            50% { box-shadow: inset 0 0 160px rgba(204,0,0,0.10); }
         }
 
         .theme-toggle {
@@ -238,6 +244,8 @@
             clip-path: polygon(5% 0, 100% 0, 95% 100%, 0% 100%);
             box-shadow: var(--shadow);
             transition: 0.3s;
+            position: relative;
+            overflow: visible;
         }
         .score-block:hover { border-color: var(--accent-red); box-shadow: 0 0 20px var(--accent-glow); }
 
@@ -419,6 +427,21 @@
         @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
         .viewer-round-score { font-family: 'Oswald'; font-size: 30px; font-weight: 700; }
         .viewer-roster { text-align: center; font-size: 18px; color: var(--text-muted); margin-top: 20px; }
+
+        /* Вспышка при счёте */
+        .score-flash {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,40,40,0.9) 0%, rgba(204,0,0,0.35) 45%, transparent 70%);
+            animation: scoreFlash 0.6s ease-out forwards;
+            z-index: 5;
+            mix-blend-mode: screen;
+        }
+        @keyframes scoreFlash {
+            0% { transform: scale(0.3); opacity: 1; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
     </style>
 </head>
 <body>
@@ -489,7 +512,7 @@
             </div>
 
             <div class="score-container">
-                <div class="score-block">
+                <div class="score-block" id="score-block-nfs">
                     <input type="number" id="score-nfs" class="score-input" value="0" min="0">
                     <div class="score-controls">
                         <button onclick="changeScore('score-nfs', 1)">▲</button>
@@ -497,7 +520,7 @@
                     </div>
                 </div>
                 <div class="dash">:</div>
-                <div class="score-block">
+                <div class="score-block" id="score-block-enemy">
                     <div class="score-controls">
                         <button onclick="changeScore('score-enemy', 1)">▲</button>
                         <button onclick="changeScore('score-enemy', -1)">▼</button>
@@ -556,7 +579,7 @@
     </div>
 
     <footer id="main-footer">
-        &copy; 2026 <a href="https://vk.ru/need_for_speedl" target="_blank">Need For Speed</a> | Author: mefsol
+        &copy; 2027 <a href="https://vk.ru/need_for_speedl" target="_blank">Need For Speed</a> | Author: mefsol
     </footer>
 
     <div class="modal-overlay" id="guildModal">
@@ -730,21 +753,75 @@
         const canvas = document.getElementById('stars-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
+        let sparks = [];
+
         function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
-        for (let i = 0; i < 80; i++) {
-            particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, radius: Math.random() * 1.5 + 0.5, speedY: Math.random() * 0.4 + 0.1, opacity: Math.random() * 0.5 + 0.1, pulse: Math.random() * 0.02 + 0.01 });
+
+        for (let i = 0; i < 110; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2 + 0.6,
+                speedY: Math.random() * 0.55 + 0.12,
+                opacity: Math.random() * 0.6 + 0.15,
+                pulse: Math.random() * 0.025 + 0.01
+            });
         }
+
+        function spawnSparks(x, y) {
+            const count = 22;
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 1.5;
+                sparks.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    decay: Math.random() * 0.02 + 0.02,
+                    size: Math.random() * 2.5 + 1.2,
+                    hue: Math.random() > 0.3 ? 0 : 15
+                });
+            }
+        }
+
         function animateParticles() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+
             particles.forEach(p => {
-                p.y -= p.speedY; p.opacity += p.pulse;
-                if (p.opacity > 0.8 || p.opacity < 0.1) p.pulse = -p.pulse;
+                p.y -= p.speedY;
+                p.opacity += p.pulse;
+                if (p.opacity > 0.85 || p.opacity < 0.12) p.pulse = -p.pulse;
                 if (p.y < 0) { p.y = canvas.height; p.x = Math.random() * canvas.width; }
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(220, 20, 20, ${p.opacity})`; ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(230, 30, 30, ${p.opacity})`;
+                ctx.shadowColor = 'rgba(255, 0, 0, 0.7)';
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
             });
+
+            sparks = sparks.filter(s => s.life > 0);
+            sparks.forEach(s => {
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vy += 0.08;
+                s.life -= s.decay;
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${s.hue}, 100%, 60%, ${s.life})`;
+                ctx.shadowColor = 'rgba(255, 40, 40, 0.9)';
+                ctx.shadowBlur = 12;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+
             requestAnimationFrame(animateParticles);
         }
         animateParticles();
@@ -753,6 +830,27 @@
             const el = document.getElementById(id);
             el.classList.add('pulse-anim');
             setTimeout(() => el.classList.remove('pulse-anim'), 150);
+        }
+
+        function scoreFlash(blockId) {
+            const block = document.getElementById(blockId);
+            if (!block) return;
+            const rect = block.getBoundingClientRect();
+            const flash = document.createElement('div');
+            flash.className = 'score-flash';
+            const size = Math.max(rect.width, rect.height) * 1.3;
+            flash.style.width = size + 'px';
+            flash.style.height = size + 'px';
+            flash.style.left = (rect.width / 2 - size / 2) + 'px';
+            flash.style.top = (rect.height / 2 - size / 2) + 'px';
+            block.appendChild(flash);
+
+            const canvasRect = canvas.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2 - canvasRect.left;
+            const cy = rect.top + rect.height / 2 - canvasRect.top;
+            spawnSparks(cx, cy);
+
+            setTimeout(() => flash.remove(), 650);
         }
 
         async function loadPlayersFromFirebase() {
@@ -873,6 +971,7 @@
             if (val < 0) val = 0;
             el.value = val;
             pulseScore(id);
+            scoreFlash(id === 'score-nfs' ? 'score-block-nfs' : 'score-block-enemy');
             updateLiveSession();
         };
 
