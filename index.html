@@ -489,28 +489,56 @@
         }
         .help-close-btn:hover { background: #ff1a1a; box-shadow: 0 0 22px var(--accent-glow); }
 
-        /* ПАПКИ */
+        /* ПАПКИ — КОМПАКТНО */
+        .folders-collapse {
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--input-bg);
+            overflow: hidden;
+        }
+        .folders-collapse-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 9px 12px; cursor: pointer;
+            font-family: 'Oswald', sans-serif; font-size: 12px;
+            letter-spacing: 1px; text-transform: uppercase;
+            color: var(--text-main); user-select: none;
+            transition: 0.2s;
+        }
+        .folders-collapse-header:hover { color: var(--accent-red); }
+        .folders-collapse-header .folders-count {
+            color: var(--accent-red); font-weight: 700; margin-left: 6px;
+        }
+        .folders-collapse-header .folders-arrow {
+            font-size: 11px; color: var(--text-muted); transition: transform 0.25s;
+        }
+        .folders-collapse.open .folders-arrow { transform: rotate(180deg); }
         .folders-bar {
-            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px;
-            align-items: center;
+            display: none;
+            flex-wrap: wrap; gap: 6px; padding: 0 12px 12px 12px;
         }
+        .folders-collapse.open .folders-bar { display: flex; }
+
         .folder-chip {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: rgba(204,0,0,0.12);
-            border: 1px solid rgba(204,0,0,0.45);
-            padding: 6px 10px; border-radius: 8px;
-            font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 1px;
+            display: inline-flex; align-items: center; gap: 5px;
+            background: rgba(204,0,0,0.10);
+            border: 1px solid rgba(204,0,0,0.40);
+            padding: 4px 9px; border-radius: 6px;
+            font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 0.5px;
             color: var(--text-main); cursor: pointer;
+            transition: 0.2s; max-width: 140px;
         }
-        .folder-chip.active { background: var(--accent-red); border-color: var(--accent-red); color: white; box-shadow: 0 0 12px var(--accent-glow); }
-        .folder-chip .del-folder { background:none; border:none; color:#fff; cursor:pointer; font-size:11px; opacity:0.7; }
+        .folder-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .folder-chip:hover { border-color: var(--accent-red); }
+        .folder-chip.active { background: var(--accent-red); border-color: var(--accent-red); color: white; box-shadow: 0 0 10px var(--accent-glow); }
+        .folder-chip .del-folder { background:none; border:none; color:#fff; cursor:pointer; font-size:10px; opacity:0.7; padding:0 2px; }
         .folder-chip .del-folder:hover { opacity:1; }
 
         .folder-header {
             display: flex; justify-content: space-between; align-items: center;
             font-family: 'Oswald', sans-serif; color: var(--text-muted);
-            font-size: 14px; letter-spacing: 1px; margin: 12px 0 8px 0;
-            border-bottom: 1px dashed rgba(255,255,255,0.15); padding-bottom: 4px;
+            font-size: 12px; letter-spacing: 1px; margin: 10px 0 6px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.15); padding-bottom: 3px;
             text-transform: uppercase;
         }
 
@@ -692,7 +720,13 @@
                     <button class="manage-btn" onclick="openCreateFolder()" style="font-size:11px; padding:6px 12px;">📁 Создать папку</button>
                     <button class="manage-btn" onclick="exportAllToCSV()" style="font-size:11px; padding:6px 12px;">⬇️ Скачать CSV</button>
                 </div>
-                <div class="folders-bar" id="folders-bar"></div>
+                <div class="folders-collapse" id="folders-collapse">
+                    <div class="folders-collapse-header" onclick="toggleFoldersCollapse()">
+                        <span>📁 Папки<span class="folders-count" id="folders-count"></span></span>
+                        <span class="folders-arrow">▼</span>
+                    </div>
+                    <div class="folders-bar" id="folders-bar"></div>
+                </div>
                 <div id="finished-history-list"></div>
             </div>
         </div>
@@ -767,12 +801,16 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА СОЗДАНИЯ/ВЫБОРА ПАПКИ -->
+    <!-- МОДАЛКА ВЫБОРА/СОЗДАНИЯ ПАПКИ -->
     <div class="modal-overlay" id="folderModal">
         <div class="modal-content">
-            <h3>Папка</h3>
-            <input type="text" id="folderNameInput" class="modal-input" placeholder="Название папки...">
-            <button class="modal-btn" onclick="confirmFolder()">ОК</button>
+            <h3 id="folderModalTitle">Папка</h3>
+            <div id="folderPickList" style="max-height:200px; overflow-y:auto; text-align:left; background:var(--input-bg); padding:8px; margin-bottom:10px; border:1px solid var(--border-color);"></div>
+            <div style="display:flex; gap:5px; margin-bottom:10px;">
+                <input type="text" id="folderNameInput" class="modal-input" style="margin:0;" placeholder="Новая папка...">
+                <button class="modal-btn" style="width:50px;" onclick="confirmFolderCreate()">+</button>
+            </div>
+            <button class="modal-btn" style="background:#333;" onclick="closeFolderModal()">Отмена</button>
         </div>
     </div>
 
@@ -827,7 +865,7 @@
 
             <div class="help-block">
                 <h3>Папки</h3>
-                <p>В «Завершенных» можно создавать папки по соперникам и раскладывать матчи. Кнопка «📁 В папку» у каждого матча.</p>
+                <p>В «Завершенных» можно создавать папки по соперникам и раскладывать матчи. При завершении матча сразу появится окно выбора папки. У каждого матча есть кнопка «📁 В папку». Список папок компактно свёрнут в строку «📁 Папки (N)» — нажми, чтобы раскрыть.</p>
             </div>
 
             <div class="help-block">
@@ -897,7 +935,7 @@
         let isLiveBroadcast = false;
 
         let folders = [];
-        let activeFolderId = 'all'; // all | nofolder | folderId
+        let activeFolderId = 'all';
         let folderModalMode = 'create'; // create | assign
         let assigningMatchId = null;
 
@@ -1353,7 +1391,7 @@
                 folderId: null
             };
             try {
-                await addDoc(matchesCollection, matchData);
+                const docRef = await addDoc(matchesCollection, matchData);
                 document.getElementById('startScreen').style.display = 'flex';
                 isSessionActive = false;
 
@@ -1365,10 +1403,19 @@
                     document.getElementById('live-btn').style.color = "";
                 }
                 switchTab('finished');
+
+                // СРАЗУ предложить выбрать папку для нового матча
+                assigningMatchId = docRef.id;
+                folderModalMode = 'assign';
+                openFolderModal('В какую папку матч?', true);
             } catch (e) { alert("Ошибка!"); }
         };
 
         // ================== ПАПКИ ==================
+        window.toggleFoldersCollapse = function() {
+            document.getElementById('folders-collapse').classList.toggle('open');
+        };
+
         function renderFoldersBar() {
             const bar = document.getElementById('folders-bar');
             bar.innerHTML = '';
@@ -1376,9 +1423,8 @@
             const makeChip = (id, label, isActive, deletable) => {
                 const chip = document.createElement('div');
                 chip.className = 'folder-chip' + (isActive ? ' active' : '');
-                chip.innerHTML = `<span>${label}</span>` + (deletable ? `<button class="del-folder" onclick="deleteFolder('${id}')">✕</button>` : '');
-                chip.onclick = (e) => {
-                    if (e.target.classList.contains('del-folder')) return;
+                chip.innerHTML = `<span>${label}</span>` + (deletable ? `<button class="del-folder" onclick="event.stopPropagation(); deleteFolder('${id}')">✕</button>` : '');
+                chip.onclick = () => {
                     activeFolderId = id;
                     renderFoldersBar();
                     renderFinishedMatches();
@@ -1392,57 +1438,101 @@
             folders.forEach(f => {
                 bar.appendChild(makeChip(f.id, '📁 ' + f.name, activeFolderId === f.id, true));
             });
+
+            const countEl = document.getElementById('folders-count');
+            if (countEl) {
+                let activeName = '';
+                if (activeFolderId === 'nofolder') activeName = ' · Без папки';
+                else if (activeFolderId !== 'all') {
+                    const f = folders.find(x => x.id === activeFolderId);
+                    if (f) activeName = ' · ' + f.name;
+                }
+                countEl.innerText = `(${folders.length})${activeName}`;
+            }
         }
 
         window.openCreateFolder = function() {
             folderModalMode = 'create';
             assigningMatchId = null;
-            document.getElementById('folderNameInput').value = '';
-            document.getElementById('folderModal').style.display = 'flex';
-            document.getElementById('folderNameInput').focus();
+            openFolderModal('Создать папку', false);
         };
 
         window.openAssignFolder = function(matchId) {
             folderModalMode = 'assign';
             assigningMatchId = matchId;
-            document.getElementById('folderNameInput').value = '';
-            document.getElementById('folderModal').style.display = 'flex';
-            document.getElementById('folderNameInput').focus();
+            openFolderModal('В какую папку?', true);
         };
 
-        window.confirmFolder = async function() {
+        function openFolderModal(title, showList) {
+            document.getElementById('folderModalTitle').innerText = title;
+            document.getElementById('folderNameInput').value = '';
+            const list = document.getElementById('folderPickList');
+            list.innerHTML = '';
+            list.style.display = showList ? 'block' : 'none';
+
+            if (showList) {
+                const noItem = document.createElement('div');
+                noItem.style.cssText = 'padding:7px 8px; cursor:pointer; border-bottom:1px solid var(--border-color); font-size:13px;';
+                noItem.innerHTML = '<span style="color:var(--text-muted)">📂 Без папки</span>';
+                noItem.onmouseenter = () => noItem.style.background = 'rgba(204,0,0,0.15)';
+                noItem.onmouseleave = () => noItem.style.background = 'transparent';
+                noItem.onclick = async () => {
+                    if (assigningMatchId) {
+                        await updateDoc(doc(db, "nfs_matches", assigningMatchId), { folderId: null });
+                    }
+                    closeFolderModal();
+                };
+                list.appendChild(noItem);
+
+                folders.forEach(f => {
+                    const item = document.createElement('div');
+                    item.style.cssText = 'padding:7px 8px; cursor:pointer; border-bottom:1px solid var(--border-color); font-size:13px;';
+                    item.innerHTML = `📁 ${f.name}`;
+                    item.onmouseenter = () => item.style.background = 'rgba(204,0,0,0.15)';
+                    item.onmouseleave = () => item.style.background = 'transparent';
+                    item.onclick = async () => {
+                        if (assigningMatchId) {
+                            await updateDoc(doc(db, "nfs_matches", assigningMatchId), { folderId: f.id });
+                        }
+                        closeFolderModal();
+                    };
+                    list.appendChild(item);
+                });
+
+                if (folders.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.style.cssText = 'padding:10px; color:var(--text-muted); font-size:12px; text-align:center;';
+                    empty.innerText = 'Папок пока нет — создай ниже';
+                    list.appendChild(empty);
+                }
+            }
+
+            document.getElementById('folderModal').style.display = 'flex';
+            document.getElementById('folderNameInput').focus();
+        }
+
+        window.closeFolderModal = function() {
+            document.getElementById('folderModal').style.display = 'none';
+            assigningMatchId = null;
+        };
+
+        window.confirmFolderCreate = async function() {
             const name = document.getElementById('folderNameInput').value.trim();
             if (!name) { alert('Введите название папки'); return; }
 
-            if (folderModalMode === 'create') {
-                try {
-                    await addDoc(foldersCollection, { name, timestamp: Date.now() });
-                } catch (e) { alert('Ошибка создания папки'); }
-            } else if (folderModalMode === 'assign' && assigningMatchId) {
-                // найти папку по имени или создать
-                let folder = folders.find(f => f.name.toLowerCase() === name.toLowerCase());
-                let folderId = folder ? folder.id : null;
-
-                if (!folderId) {
-                    try {
-                        const docRef = await addDoc(foldersCollection, { name, timestamp: Date.now() });
-                        folderId = docRef.id;
-                    } catch (e) { alert('Ошибка создания папки'); return; }
+            try {
+                const newRef = await addDoc(foldersCollection, { name, timestamp: Date.now() });
+                if (folderModalMode === 'assign' && assigningMatchId) {
+                    await updateDoc(doc(db, "nfs_matches", assigningMatchId), { folderId: newRef.id });
                 }
-
-                try {
-                    await updateDoc(doc(db, "nfs_matches", assigningMatchId), { folderId });
-                } catch (e) { alert('Ошибка переноса матча'); }
-            }
-
-            document.getElementById('folderModal').style.display = 'none';
+                closeFolderModal();
+            } catch (e) { alert('Ошибка создания папки'); }
         };
 
         window.deleteFolder = async function(id) {
             if (!confirm('Удалить папку? Матчи останутся, но без папки.')) return;
             try {
                 await deleteDoc(doc(db, "nfs_folders", id));
-                // снять folderId у матчей
                 const batch = globalMatches.filter(m => m.folderId === id);
                 for (const m of batch) {
                     await updateDoc(doc(db, "nfs_matches", m.id), { folderId: null });
@@ -1468,9 +1558,7 @@
                 return;
             }
 
-            // если all — группируем по папкам
             if (activeFolderId === 'all') {
-                // без папки
                 const noFolder = filtered.filter(m => !m.folderId);
                 if (noFolder.length > 0) {
                     const hdr = document.createElement('div');
