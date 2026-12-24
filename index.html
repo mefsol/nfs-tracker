@@ -112,7 +112,6 @@
         }
         .theme-toggle:hover { transform: scale(1.12) rotate(10deg); border-color: var(--accent-red); box-shadow: 0 0 18px var(--accent-glow); }
 
-        /* КНОПКА ИНСТРУКЦИИ */
         .help-toggle {
             position: absolute;
             top: 70px;
@@ -398,7 +397,6 @@
         .modal-btn { background: var(--accent-red); color: white; padding: 12px; width: 100%; border: none; cursor: pointer; font-weight: bold; transition: 0.3s; }
         .modal-btn:hover { background: #ff1a1a; box-shadow: 0 0 18px var(--accent-glow); }
 
-        /* ИНСТРУКЦИЯ */
         .help-modal-content {
             background: rgba(15, 8, 8, 0.88);
             backdrop-filter: blur(18px);
@@ -742,9 +740,8 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА ИНСТРУКЦИИ -->
-    <div class="modal-overlay" id="helpModal" onclick="closeHelpOnBg(event)">
-        <div class="help-modal-content" onclick="event.stopPropagation()">
+    <div class="modal-overlay" id="helpModal">
+        <div class="help-modal-content">
             <h2>📖 Инструкция</h2>
 
             <div class="help-block">
@@ -830,9 +827,6 @@
         };
         window.closeHelp = function() {
             document.getElementById('helpModal').style.display = 'none';
-        };
-        window.closeHelpOnBg = function(event) {
-            if (event.target.id === 'helpModal') closeHelp();
         };
 
         const firebaseConfig = {
