@@ -765,32 +765,8 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // Оборачиваем всё в async IIFE, чтобы `return` в viewer-режиме не ломал загрузку
         (async () => {
-            const themeToggleBtn = document.getElementById('theme-toggle');
-            const currentTheme = localStorage.getItem('nfs_theme');
-            if (currentTheme === 'light') {
-                document.body.classList.add('light-theme');
-                themeToggleBtn.innerText = '☀️';
-            } else {
-                themeToggleBtn.innerText = '🌙';
-            }
-
-            window.toggleTheme = function() {
-                document.body.classList.toggle('light-theme');
-                if (document.body.classList.contains('light-theme')) {
-                    localStorage.setItem('nfs_theme', 'light');
-                    themeToggleBtn.innerText = '☀️';
-                } else {
-                    localStorage.setItem('nfs_theme', 'dark');
-                    themeToggleBtn.innerText = '🌙';
-                }
-            };
-
-            window.openInstructionModal = function() {
-                document.getElementById('instructionModal').style.display = 'flex';
-            }
-
+            // ---------- Переменные ----------
             const firebaseConfig = {
                 apiKey: "AIzaSyDwetTu2JGB5EdgAIlVQwX94BzRxYiGqPg",
                 authDomain: "nfs-tracker.firebaseapp.com",
@@ -816,23 +792,33 @@
             let droppedState = { 1: false, 2: false, 3: false, 4: false };
             let isLiveBroadcast = false;
 
-            window.switchTab = function(tab) {
-                document.getElementById('tab-btn-current').classList.remove('active');
-                document.getElementById('tab-btn-finished').classList.remove('active');
-                document.getElementById('tab-current').classList.remove('active');
-                document.getElementById('tab-finished').classList.remove('active');
-
-                if(tab === 'current') {
-                    document.getElementById('tab-btn-current').classList.add('active');
-                    document.getElementById('tab-current').classList.add('active');
-                } else {
-                    document.getElementById('tab-btn-finished').classList.add('active');
-                    document.getElementById('tab-finished').classList.add('active');
-                }
+            // ---------- Тема ----------
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const currentTheme = localStorage.getItem('nfs_theme');
+            if (currentTheme === 'light') {
+                document.body.classList.add('light-theme');
+                themeToggleBtn.innerText = '☀️';
+            } else {
+                themeToggleBtn.innerText = '🌙';
             }
 
-            const isViewerMode = new URLSearchParams(window.location.search).has('live');
+            window.toggleTheme = function() {
+                document.body.classList.toggle('light-theme');
+                if (document.body.classList.contains('light-theme')) {
+                    localStorage.setItem('nfs_theme', 'light');
+                    themeToggleBtn.innerText = '☀️';
+                } else {
+                    localStorage.setItem('nfs_theme', 'dark');
+                    themeToggleBtn.innerText = '🌙';
+                }
+            };
 
+            window.openInstructionModal = function() {
+                document.getElementById('instructionModal').style.display = 'flex';
+            };
+
+            // ---------- Проверка viewer-режима ----------
+            const isViewerMode = new URLSearchParams(window.location.search).has('live');
             if (isViewerMode) {
                 document.getElementById('app-content').style.display = 'none';
                 document.getElementById('main-footer').style.display = 'none';
@@ -842,9 +828,9 @@
                 onSnapshot(liveDocRef, (docSnap) => {
                     if (docSnap.exists() && docSnap.data().active) {
                         const data = docSnap.data();
-                        document.getElementById('v-score-nfs').innerText = data.scoreNfs;
-                        document.getElementById('v-score-enemy').innerText = data.scoreEnemy;
-                        document.getElementById('v-enemy-name').innerText = data.enemyGuild;
+                        document.getElementById('v-score-nfs').innerText = data.scoreNfs || 0;
+                        document.getElementById('v-score-enemy').innerText = data.scoreEnemy || 0;
+                        document.getElementById('v-enemy-name').innerText = data.enemyGuild || 'ОЖИДАНИЕ';
                         document.getElementById('v-roster').innerText = "Состав: " + (data.roster || "Не указан");
 
                         const container = document.getElementById('v-rounds-container');
@@ -872,10 +858,11 @@
                         document.getElementById('v-roster').innerText = '';
                     }
                 });
-
-                return; // Выходим из IIFE, не ломая импорт
+                // Выходим из IIFE — дальнейший код для viewer не нужен
+                return;
             }
 
+            // ---------- Часы ----------
             window.updateLiveClock = function() {
                 const now = new Date();
                 const hours = String(now.getHours()).padStart(2, '0');
@@ -889,6 +876,7 @@
             setInterval(window.updateLiveClock, 1000);
             window.updateLiveClock();
 
+            // ---------- Частицы ----------
             const canvas = document.getElementById('stars-canvas');
             const ctx = canvas.getContext('2d');
             let particles = [];
@@ -992,6 +980,7 @@
                 setTimeout(() => flash.remove(), 650);
             }
 
+            // ---------- Игроки ----------
             async function loadPlayersFromFirebase() {
                 try {
                     const docSnap = await getDoc(rosterDocRef);
@@ -1021,13 +1010,13 @@
                     renderPlayerList();
                     updateRosterSelects();
                 }
-            }
+            };
             window.removePlayer = async function(index) {
                 playerDatabase.splice(index, 1);
                 await savePlayersToFirebase();
                 renderPlayerList();
                 updateRosterSelects();
-            }
+            };
 
             function renderPlayerList() {
                 const container = document.getElementById('playerListContainer');
@@ -1064,8 +1053,9 @@
                 if (droppedState[playerIndex]) btn.classList.add('active');
                 else btn.classList.remove('active');
                 updateLiveSession();
-            }
+            };
 
+            // ---------- Сессия ----------
             window.startSession = function() {
                 document.getElementById('startScreen').style.display = 'none';
                 isSessionActive = true;
@@ -1136,6 +1126,7 @@
                 return roster.join(', ');
             }
 
+            // ---------- LIVE ----------
             window.startLiveBroadcast = async function() {
                 if (!isSessionActive) { alert("Сначала начните стак!"); return; }
                 isLiveBroadcast = true;
@@ -1147,28 +1138,43 @@
 
                 const currentUrl = window.location.href.split('?')[0];
                 const liveUrl = currentUrl + '?live=true';
-                navigator.clipboard.writeText(liveUrl).then(() => {
-                    alert(`Ссылка на LIVE-табло скопирована!\n\nОтправь её зрителям:\n${liveUrl}`);
-                });
-            }
+
+                // Надёжное копирование с фолбэком
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(liveUrl);
+                        alert(`Ссылка на LIVE-табло скопирована!\n\nОтправь её зрителям:\n${liveUrl}`);
+                    } else {
+                        throw new Error('Clipboard API недоступен');
+                    }
+                } catch (e) {
+                    // Фолбэк
+                    prompt('Скопируйте ссылку вручную (Ctrl+C):', liveUrl);
+                }
+            };
 
             async function updateLiveSession() {
                 if (!isLiveBroadcast) return;
-                const scoreNfs = document.getElementById('score-nfs').value;
-                const scoreEnemy = document.getElementById('score-enemy').value;
-                const roster = getRosterString();
+                try {
+                    const scoreNfs = document.getElementById('score-nfs').value;
+                    const scoreEnemy = document.getElementById('score-enemy').value;
+                    const roster = getRosterString();
 
-                await setDoc(liveDocRef, {
-                    active: true,
-                    enemyGuild: currentEnemyGuild || "Ожидание...",
-                    scoreNfs: scoreNfs,
-                    scoreEnemy: scoreEnemy,
-                    roster: roster,
-                    roundsData: currentSessionRounds,
-                    timestamp: Date.now()
-                });
+                    await setDoc(liveDocRef, {
+                        active: true,
+                        enemyGuild: currentEnemyGuild || "Ожидание...",
+                        scoreNfs: scoreNfs,
+                        scoreEnemy: scoreEnemy,
+                        roster: roster,
+                        roundsData: currentSessionRounds,
+                        timestamp: Date.now()
+                    });
+                } catch (e) {
+                    console.error("Ошибка обновления LIVE:", e);
+                }
             }
 
+            // ---------- Раунды ----------
             window.saveRound = function() {
                 if (!isSessionActive) return;
                 if (!currentEnemyGuild) { alert('Сначала выбери врага!'); return; }
@@ -1195,7 +1201,7 @@
                     renderCurrentRounds();
                     updateLiveSession();
                 }
-            }
+            };
 
             window.openEditRound = function(index) {
                 editingRoundIndex = index;
@@ -1204,7 +1210,7 @@
                 document.getElementById('editRoundNfs').value = round.nfs;
                 document.getElementById('editRoundEnemy').value = round.enemy;
                 document.getElementById('editRoundModal').style.display = 'flex';
-            }
+            };
 
             window.saveEditedRound = function() {
                 if (editingRoundIndex === null) return;
@@ -1215,7 +1221,7 @@
                 editingRoundIndex = null;
                 renderCurrentRounds();
                 updateLiveSession();
-            }
+            };
 
             function renderCurrentRounds() {
                 const list = document.getElementById('current-history-list');
@@ -1243,9 +1249,12 @@
                 });
             }
 
+            // ---------- Завершение матча ----------
             window.finishMatch = async function() {
                 if (!isSessionActive) return;
                 if (currentSessionRounds.length === 0) { alert('Вы не сохранили ни одного раунда!'); return; }
+                if (!currentEnemyGuild) { alert('Не выбрана гильдия врага!'); return; }
+
                 const finalNfs = parseInt(document.getElementById('score-nfs').value) || 0;
                 const finalEnemy = parseInt(document.getElementById('score-enemy').value) || 0;
                 const lastRound = currentSessionRounds[0];
@@ -1253,6 +1262,7 @@
                 const totalEnemy = finalEnemy !== 0 ? finalEnemy : lastRound.enemy;
                 const finalRoster = getRosterString();
                 const date = document.getElementById('match-date').value;
+
                 const matchData = {
                     timestamp: Date.now(),
                     date: date,
@@ -1264,10 +1274,13 @@
                     isDrop: currentSessionRounds.some(r => r.isDrop),
                     roster: finalRoster
                 };
+
                 try {
                     await addDoc(matchesCollection, matchData);
+                    // Успешно сохранено
                     document.getElementById('startScreen').style.display = 'flex';
                     isSessionActive = false;
+                    currentSessionRounds = [];
 
                     if(isLiveBroadcast) {
                         isLiveBroadcast = false;
@@ -1278,10 +1291,12 @@
                     }
                     switchTab('finished');
                 } catch (e) {
+                    console.error("Ошибка сохранения матча:", e);
                     alert("Ошибка сохранения матча: " + e.message);
                 }
             };
 
+            // ---------- История завершённых ----------
             window.openEditRoster = function(id) {
                 editingMatchId = id;
                 let match = globalMatches.find(m => m.id === id);
@@ -1322,7 +1337,7 @@
                     });
                     document.getElementById('viewRoundsModal').style.display = 'flex';
                 } else alert("История раундов недоступна.");
-            }
+            };
 
             window.exportAllToCSV = function() {
                 if(globalMatches.length === 0) { alert("Нет матчей для экспорта."); return; }
@@ -1342,7 +1357,7 @@
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-            }
+            };
 
             window.toggleAccordion = function(event, id) {
                 if (event.target.tagName === 'BUTTON') return;
@@ -1355,7 +1370,7 @@
                     content.classList.add('open');
                     icon.innerText = '▲';
                 }
-            }
+            };
 
             function loadFinishedHistory() {
                 const q = query(matchesCollection, orderBy("timestamp", "desc"));
@@ -1426,7 +1441,7 @@
                 }).catch(err => {
                     alert('Ошибка при копировании: ' + err);
                 });
-            }
+            };
 
             window.downloadMatchTXT = function(id) {
                 let match = globalMatches.find(m => m.id === id);
@@ -1454,10 +1469,9 @@
                 document.body.removeChild(link);
             }
 
-            document.addEventListener('DOMContentLoaded', async () => {
-                await loadPlayersFromFirebase();
-                loadFinishedHistory();
-            });
+            // ---------- Инициализация ----------
+            await loadPlayersFromFirebase();
+            loadFinishedHistory();
         })();
     </script>
 </body>
