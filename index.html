@@ -112,6 +112,26 @@
         }
         .theme-toggle:hover { transform: scale(1.12) rotate(10deg); border-color: var(--accent-red); box-shadow: 0 0 18px var(--accent-glow); }
 
+        /* КНОПКА ИНСТРУКЦИИ */
+        .help-toggle {
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 12px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-family: 'Oswald', sans-serif;
+            font-size: 13px;
+            z-index: 20;
+            transition: 0.3s;
+            box-shadow: var(--shadow);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .help-toggle:hover { border-color: var(--accent-red); color: var(--accent-red); box-shadow: 0 0 15px var(--accent-glow); transform: translateY(-2px); }
+
         .start-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: var(--bg-dark);
@@ -378,6 +398,99 @@
         .modal-btn { background: var(--accent-red); color: white; padding: 12px; width: 100%; border: none; cursor: pointer; font-weight: bold; transition: 0.3s; }
         .modal-btn:hover { background: #ff1a1a; box-shadow: 0 0 18px var(--accent-glow); }
 
+        /* ИНСТРУКЦИЯ */
+        .help-modal-content {
+            background: rgba(15, 8, 8, 0.88);
+            backdrop-filter: blur(18px);
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--accent-red);
+            width: 92%;
+            max-width: 720px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+            text-align: left;
+            animation: helpIn 0.25s ease-out;
+        }
+        @keyframes helpIn { from { opacity: 0; transform: translateY(15px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .help-modal-content h2 {
+            font-family: 'Oswald', sans-serif;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0 0 18px 0;
+            font-size: 26px;
+            text-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .help-block {
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed rgba(255,255,255,0.12);
+        }
+        .help-block:last-child { border-bottom: none; }
+
+        .help-block h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 18px;
+            margin: 0 0 6px 0;
+            color: var(--text-main);
+            letter-spacing: 1px;
+        }
+        .help-block p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #cccccc;
+        }
+        .help-block .help-accent { color: var(--accent-red); font-weight: 700; }
+        .help-block a { color: var(--accent-red); font-weight: 700; text-decoration: none; }
+        .help-block a:hover { text-decoration: underline; text-shadow: 0 0 10px var(--accent-glow); }
+
+        .help-visual {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 8px 0 4px 0;
+        }
+        .help-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(204,0,0,0.12);
+            border: 1px solid rgba(204,0,0,0.45);
+            color: #fff;
+            font-family: 'Oswald', sans-serif;
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            letter-spacing: 1px;
+        }
+        .help-chip.dark {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .help-close-btn {
+            margin-top: 18px;
+            background: var(--accent-red);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            width: 100%;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+        .help-close-btn:hover { background: #ff1a1a; box-shadow: 0 0 22px var(--accent-glow); }
+
         @media (max-width: 900px) {
             .main-content { flex-direction: column; }
             .left-panel { padding: 15px; }
@@ -389,6 +502,7 @@
             .score-block { padding: 5px 10px; }
             .start-btn { font-size: 24px; padding: 20px 40px; }
             .theme-toggle { top: 10px; right: 10px; }
+            .help-toggle { top: 60px; right: 10px; font-size: 11px; padding: 6px 9px; }
         }
 
         .viewer-mode { background: var(--bg-gradient) !important; }
@@ -428,7 +542,6 @@
         .viewer-round-score { font-family: 'Oswald'; font-size: 30px; font-weight: 700; }
         .viewer-roster { text-align: center; font-size: 18px; color: var(--text-muted); margin-top: 20px; }
 
-        /* Вспышка при счёте */
         .score-flash {
             position: absolute;
             pointer-events: none;
@@ -451,6 +564,7 @@
     <div class="main-content" id="app-content">
         <div class="left-panel" id="main-panel">
             <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Сменить тему">🌙</button>
+            <button class="help-toggle" onclick="openHelp()" title="Открыть инструкцию">📖 Инструкция</button>
 
             <div class="start-screen" id="startScreen">
                 <button class="start-btn" onclick="startSession()">НАЧАТЬ СТАК</button>
@@ -628,6 +742,65 @@
         </div>
     </div>
 
+    <!-- МОДАЛКА ИНСТРУКЦИИ -->
+    <div class="modal-overlay" id="helpModal" onclick="closeHelpOnBg(event)">
+        <div class="help-modal-content" onclick="event.stopPropagation()">
+            <h2>📖 Инструкция</h2>
+
+            <div class="help-block">
+                <h3>База игроков</h3>
+                <p>Вписываются игроки. Нажми на <span class="help-accent">⚙️ База игроков</span>, добавь ники — и они появятся в выпадающих списках.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>Игрок 1 / 2 / 3 / 4</h3>
+                <p>Выбираются поставленные в стак игроки, которые заранее были уточнены.</p>
+                <div class="help-visual">
+                    <span class="help-chip">Игрок 1</span>
+                    <span class="help-chip">Игрок 2</span>
+                    <span class="help-chip">Игрок 3</span>
+                    <span class="help-chip">Игрок 4</span>
+                </div>
+            </div>
+
+            <div class="help-block">
+                <h3>Значок минуса «➖»</h3>
+                <p>Нажимается во время начала заезда (либо после), когда вылетает кто-то из своих, либо тот игрок, который согласился постоять на месте, когда вылет произошёл из ГИ соперника.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>К этому же минусу — «Не 8/8»</h3>
+                <p>Внизу есть кнопка <span class="help-accent">«Не 8/8»</span>. Она прожимается вместе с минусом на игроке, чтобы отметить в заезде, что был вылет.</p>
+                <div class="help-visual">
+                    <span class="help-chip">➖ выпал</span>
+                    <span class="help-chip dark">☑ Не 8/8</span>
+                </div>
+            </div>
+
+            <div class="help-block">
+                <h3>Сохранение раунда</h3>
+                <p>При каждом поставленном счёте нажимается кнопка <span class="help-accent">«СОХРАНИТЬ РАУНД»</span>. Отследить можно во вкладке «Текущий стак» — указывается время, счёт, состав. Для удобства или при ошибочном подсчёте можно либо заменить отдельный заезд, либо удалить и вбить его по новой.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>LIVE-ТАБЛО</h3>
+                <p><span class="help-accent">«Включить LIVE-ТАБЛО»</span> — кнопка, при нажатии на которую в буфер обмена автоматически скопируется ссылка на отдельный сайт, на котором будет идти краткий и удобный для других людей мониторинг СТ. С указанием того же состава, замен, времени каждого откатанного круга.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>Завершённые СТ</h3>
+                <p>Подсчитываются и сохраняются в базе: их можно скачать, скопировать, посмотреть. Указываются актуальные на момент времени составы, кто кого заменял, время каждого заезда — чтобы отследить динамику частых brb или просто потраченное время.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>Пожелания и ошибки</h3>
+                <p>Если есть пожелания по улучшению или где-то была найдена ошибка — можно написать автору напрямую: <a href="https://vk.ru/mefgerkoks" target="_blank">vk.ru/mefgerkoks</a>.</p>
+            </div>
+
+            <button class="help-close-btn" onclick="closeHelp()">Понятно, закрыть</button>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -650,6 +823,16 @@
                 localStorage.setItem('nfs_theme', 'dark');
                 themeToggleBtn.innerText = '🌙';
             }
+        };
+
+        window.openHelp = function() {
+            document.getElementById('helpModal').style.display = 'flex';
+        };
+        window.closeHelp = function() {
+            document.getElementById('helpModal').style.display = 'none';
+        };
+        window.closeHelpOnBg = function(event) {
+            if (event.target.id === 'helpModal') closeHelp();
         };
 
         const firebaseConfig = {
@@ -776,8 +959,7 @@
                 const angle = Math.random() * Math.PI * 2;
                 const speed = Math.random() * 5 + 1.5;
                 sparks.push({
-                    x: x,
-                    y: y,
+                    x: x, y: y,
                     vx: Math.cos(angle) * speed,
                     vy: Math.sin(angle) * speed,
                     life: 1,
@@ -808,11 +990,7 @@
 
             sparks = sparks.filter(s => s.life > 0);
             sparks.forEach(s => {
-                s.x += s.vx;
-                s.y += s.vy;
-                s.vy += 0.08;
-                s.life -= s.decay;
-
+                s.x += s.vx; s.y += s.vy; s.vy += 0.08; s.life -= s.decay;
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
                 ctx.fillStyle = `hsla(${s.hue}, 100%, 60%, ${s.life})`;
