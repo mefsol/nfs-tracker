@@ -94,32 +94,6 @@
             50% { box-shadow: inset 0 0 160px rgba(204,0,0,0.10); }
         }
 
-        .instruction-btn {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background: var(--input-bg);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            border-radius: 24px;
-            padding: 8px 16px;
-            cursor: pointer;
-            display: flex; align-items: center; gap: 6px;
-            font-family: 'Oswald', sans-serif;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            z-index: 20;
-            transition: 0.3s;
-            box-shadow: var(--shadow);
-        }
-        .instruction-btn:hover {
-            border-color: var(--accent-red);
-            box-shadow: 0 0 18px var(--accent-glow);
-            transform: translateY(-1px);
-            color: var(--accent-red);
-        }
-
         .theme-toggle {
             position: absolute;
             top: 20px;
@@ -189,17 +163,17 @@
         .manage-btn:hover { color: var(--text-main); border-color: var(--accent-red); box-shadow: 0 0 10px var(--accent-glow); transform: translateY(-1px); }
 
         .roster-block {
-            display: flex; gap: 12px; justify-content: center;
+            display: flex; gap: 10px; justify-content: center;
             margin-bottom: 15px; flex-wrap: wrap;
         }
 
-        .roster-col { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 150px; max-width: 200px; }
-        .select-row { display: flex; gap: 6px; }
+        .roster-col { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 120px; max-width: 150px; }
+        .select-row { display: flex; gap: 5px; }
 
         select.roster-input {
-            font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 700;
+            font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700;
             background: var(--input-bg); border: 1px solid var(--border-color);
-            color: var(--text-main); padding: 12px 8px; border-radius: 8px;
+            color: var(--text-main); padding: 8px 5px; border-radius: 6px;
             outline: none; text-align: center; width: 100%; cursor: pointer; transition: 0.3s;
         }
         select.roster-input:hover { border-color: var(--accent-red); }
@@ -207,7 +181,7 @@
 
         .drop-btn {
             background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-muted);
-            border-radius: 8px; font-size: 20px; cursor: pointer; padding: 0 14px;
+            border-radius: 6px; font-size: 16px; cursor: pointer; padding: 0 10px;
             display: flex; align-items: center; justify-content: center; transition: 0.3s;
         }
         .drop-btn:hover { border-color: var(--accent-red); color: #ff4444; }
@@ -392,7 +366,6 @@
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 100;
-            backdrop-filter: blur(8px);
         }
         .modal-content {
             background: var(--bg-panel); padding: 20px; border-radius: 12px;
@@ -416,7 +389,6 @@
             .score-block { padding: 5px 10px; }
             .start-btn { font-size: 24px; padding: 20px 40px; }
             .theme-toggle { top: 10px; right: 10px; }
-            .instruction-btn { top: 10px; left: 10px; font-size: 11px; padding: 6px 12px;}
         }
 
         .viewer-mode { background: var(--bg-gradient) !important; }
@@ -456,6 +428,7 @@
         .viewer-round-score { font-family: 'Oswald'; font-size: 30px; font-weight: 700; }
         .viewer-roster { text-align: center; font-size: 18px; color: var(--text-muted); margin-top: 20px; }
 
+        /* Вспышка при счёте */
         .score-flash {
             position: absolute;
             pointer-events: none;
@@ -469,47 +442,6 @@
             0% { transform: scale(0.3); opacity: 1; }
             100% { transform: scale(1.8); opacity: 0; }
         }
-
-        #instructionModal .modal-content {
-            max-width: 600px;
-            max-height: 85vh;
-            overflow-y: auto;
-            text-align: left;
-            padding: 25px;
-        }
-        #instructionModal h3 {
-            text-align: center;
-            color: var(--accent-red);
-            font-family: 'Oswald';
-            text-transform: uppercase;
-            margin-top: 0;
-        }
-        .instr-block {
-            margin-bottom: 15px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--border-color);
-        }
-        .instr-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .instr-title {
-            font-family: 'Oswald';
-            font-size: 16px;
-            color: var(--accent-red);
-            margin-bottom: 4px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .instr-text {
-            font-size: 13px;
-            line-height: 1.45;
-            color: var(--text-main);
-        }
-        .instr-link a {
-            color: var(--accent-red);
-            font-weight: 700;
-            text-decoration: none;
-        }
-        .instr-link a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -518,7 +450,6 @@
 
     <div class="main-content" id="app-content">
         <div class="left-panel" id="main-panel">
-            <button class="instruction-btn" onclick="openInstructionModal()">📖 Инструкция</button>
             <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Сменить тему">🌙</button>
 
             <div class="start-screen" id="startScreen">
@@ -527,6 +458,7 @@
 
             <div class="top-bar">
                 <input type="date" id="match-date">
+                <input type="time" id="match-time">
                 <div class="clock-display" id="live-clock">00:00:00</div>
             </div>
 
@@ -696,854 +628,693 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="instructionModal">
-        <div class="modal-content">
-            <h3>📖 Инструкция по сайту</h3>
-
-            <div class="instr-block">
-                <div class="instr-title">👥 База игроков</div>
-                <div class="instr-text">
-                    Вписываются все игроки гильдии. Это список, из которого потом выбираются участники стака.
-                </div>
-            </div>
-
-            <div class="instr-block">
-                <div class="instr-title">1️⃣2️⃣3️⃣4️⃣ Игрок 1, 2, 3, 4</div>
-                <div class="instr-text">
-                    Здесь выбираются поставленные в стак игроки, которые заранее были уточнены. У каждого есть поле «Замена» на случай, если кто-то не сможет играть.
-                </div>
-            </div>
-
-            <div class="instr-block">
-                <div class="instr-title">➖ Значок минуса</div>
-                <div class="instr-text">
-                    Нажимается во время начала заезда (либо после), когда вылетает кто-то из своих, либо тот игрок, который согласился постоять на месте, когда вылет произошел из ГИ соперника.
-                </div>
-            </div>
-
-            <div class="instr-block">
-                <div class="instr-title">☑️ Кнопка «НЕ 8\8»</div>
-                <div class="instr-text">
-                    Она находится внизу, прожимается вместе с минусом на игроке, чтобы отметить в заезде что был вылет.
-                </div>
-            </div>
-
-            <div class="instr-block">
-                <div class="instr-title">💾 Сохранение раунда</div>
-                <div class="instr-text">
-                    При каждом поставленном счете — нажимается кнопка «СОХРАНИТЬ РАУНД». Отследить это можно во вкладке «Текущий стак»: указывается время, счет, состав. Для удобства или при ошибочном подсчете можно заменить отдельный заезд либо удалить и вбить его по новой.
-                </div>
-            </div>
-
-            <div class="instr-block">
-                <div class="instr-title">🔴 Включить LIVE-ТАБЛО</div>
-                <div class="instr-text">
-                    Кнопка, при нажатии на которую в ваш буфер обмена автоматически скопируется ссылка на отдельный сайт, на котором будет идти краткий и удобный для других людей мониторинг СТ. С указанием того же состава, замен, времени каждого откатанного круга.
-                </div>
-            </div>
-
-            <div class="instr-block">
-                <div class="instr-title">🏆 Завершенные СТ</div>
-                <div class="instr-text">
-                    Подсчитываются и сохраняются в базе, их можно скачать, скопировать, посмотреть. Указываются актуальные на момент времени составы, кто кого заменял, время каждого заезда, чтобы отследить динамику частых brb или просто потраченного времени.
-                </div>
-            </div>
-
-            <div class="instr-block instr-link">
-                <div class="instr-title">🛠 Есть пожелания или нашли ошибку?</div>
-                <div class="instr-text">
-                    Если у вас есть пожелания по улучшению или где-то была найдена ошибка — можно написать автору напрямую: <br>
-                    <a href="https://vk.ru/mefgerkoks" target="_blank">https://vk.ru/mefgerkoks</a>
-                </div>
-            </div>
-
-            <button class="modal-btn" onclick="document.getElementById('instructionModal').style.display = 'none'">Закрыть</button>
-        </div>
-    </div>
-
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        (async () => {
-            // ---------- Утилита очистки для Firestore ----------
-            function sanitizeForFirestore(value) {
-                if (value === undefined) return null;
-                if (value === null) return null;
-                if (Array.isArray(value)) {
-                    return value.map(v => sanitizeForFirestore(v));
-                }
-                if (typeof value === 'object') {
-                    const out = {};
-                    for (const key of Object.keys(value)) {
-                        const v = value[key];
-                        if (v === undefined) continue;
-                        out[key] = sanitizeForFirestore(v);
-                    }
-                    return out;
-                }
-                return value;
-            }
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const currentTheme = localStorage.getItem('nfs_theme');
+        if (currentTheme === 'light') {
+            document.body.classList.add('light-theme');
+            themeToggleBtn.innerText = '☀️';
+        } else {
+            themeToggleBtn.innerText = '🌙';
+        }
 
-            // ---------- Переменные ----------
-            const firebaseConfig = {
-                apiKey: "AIzaSyDwetTu2JGB5EdgAIlVQwX94BzRxYiGqPg",
-                authDomain: "nfs-tracker.firebaseapp.com",
-                projectId: "nfs-tracker",
-                storageBucket: "nfs-tracker.firebasestorage.app",
-                messagingSenderId: "863438240758",
-                appId: "1:863438240758:web:50d401740e2816f10265d7"
-            };
-
-            const app = initializeApp(firebaseConfig);
-            const db = getFirestore(app);
-            const matchesCollection = collection(db, "nfs_matches");
-            const rosterDocRef = doc(db, "nfs_settings", "roster");
-            const liveDocRef = doc(db, "nfs_settings", "live_session");
-
-            let currentEnemyGuild = "";
-            let currentSessionRounds = [];
-            let isSessionActive = false;
-            let editingMatchId = null;
-            let editingRoundIndex = null;
-            let globalMatches = [];
-            let playerDatabase = [];
-            let droppedState = { 1: false, 2: false, 3: false, 4: false };
-            let isLiveBroadcast = false;
-            let dateManuallyChanged = false;
-
-            // ---------- Тема ----------
-            const themeToggleBtn = document.getElementById('theme-toggle');
-            const currentTheme = localStorage.getItem('nfs_theme');
-            if (currentTheme === 'light') {
-                document.body.classList.add('light-theme');
+        window.toggleTheme = function() {
+            document.body.classList.toggle('light-theme');
+            if (document.body.classList.contains('light-theme')) {
+                localStorage.setItem('nfs_theme', 'light');
                 themeToggleBtn.innerText = '☀️';
             } else {
+                localStorage.setItem('nfs_theme', 'dark');
                 themeToggleBtn.innerText = '🌙';
             }
+        };
 
-            window.toggleTheme = function() {
-                document.body.classList.toggle('light-theme');
-                if (document.body.classList.contains('light-theme')) {
-                    localStorage.setItem('nfs_theme', 'light');
-                    themeToggleBtn.innerText = '☀️';
-                } else {
-                    localStorage.setItem('nfs_theme', 'dark');
-                    themeToggleBtn.innerText = '🌙';
-                }
-            };
+        const firebaseConfig = {
+            apiKey: "AIzaSyDwetTu2JGB5EdgAIlVQwX94BzRxYiGqPg",
+            authDomain: "nfs-tracker.firebaseapp.com",
+            projectId: "nfs-tracker",
+            storageBucket: "nfs-tracker.firebasestorage.app",
+            messagingSenderId: "863438240758",
+            appId: "1:863438240758:web:50d401740e2816f10265d7"
+        };
 
-            window.openInstructionModal = function() {
-                document.getElementById('instructionModal').style.display = 'flex';
-            };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const matchesCollection = collection(db, "nfs_matches");
+        const rosterDocRef = doc(db, "nfs_settings", "roster");
+        const liveDocRef = doc(db, "nfs_settings", "live_session");
 
-            // ---------- Viewer-режим ----------
-            const isViewerMode = new URLSearchParams(window.location.search).has('live');
-            if (isViewerMode) {
-                document.getElementById('app-content').style.display = 'none';
-                document.getElementById('main-footer').style.display = 'none';
-                document.body.classList.add('viewer-mode');
-                document.getElementById('viewer-ui').style.display = 'block';
+        let currentEnemyGuild = "";
+        let currentSessionRounds = [];
+        let isSessionActive = false;
+        let editingMatchId = null;
+        let editingRoundIndex = null;
+        let globalMatches = [];
+        let playerDatabase = [];
+        let droppedState = { 1: false, 2: false, 3: false, 4: false };
+        let isLiveBroadcast = false;
 
-                onSnapshot(liveDocRef, (docSnap) => {
-                    if (docSnap.exists() && docSnap.data().active) {
-                        const data = docSnap.data();
-                        document.getElementById('v-score-nfs').innerText = data.scoreNfs ?? 0;
-                        document.getElementById('v-score-enemy').innerText = data.scoreEnemy ?? 0;
-                        document.getElementById('v-enemy-name').innerText = data.enemyGuild || 'ОЖИДАНИЕ';
-                        document.getElementById('v-roster').innerText = "Состав: " + (data.roster || "Не указан");
+        window.switchTab = function(tab) {
+            document.getElementById('tab-btn-current').classList.remove('active');
+            document.getElementById('tab-btn-finished').classList.remove('active');
+            document.getElementById('tab-current').classList.remove('active');
+            document.getElementById('tab-finished').classList.remove('active');
 
-                        const container = document.getElementById('v-rounds-container');
-                        container.innerHTML = '';
-
-                        if (data.roundsData && data.roundsData.length > 0) {
-                            data.roundsData.forEach(r => {
-                                const div = document.createElement('div');
-                                div.className = 'viewer-round-item';
-                                div.innerHTML = `
-                                    <div>
-                                        <div style="font-family:Oswald; font-size:14px; color:#888;">${r.time} ${r.isDrop ? '<span style="color:orange">(Не 8/8)</span>' : ''}</div>
-                                        <div style="font-size:14px; margin-top:5px;">${r.roster || ''}</div>
-                                    </div>
-                                    <div class="viewer-round-score">${r.nfs} : ${r.enemy}</div>
-                                `;
-                                container.appendChild(div);
-                            });
-                        } else {
-                            container.innerHTML = '<div style="text-align:center; color:#555; padding:20px;">Раунды еще не начались...</div>';
-                        }
-                    } else {
-                        document.getElementById('v-enemy-name').innerText = "МАТЧ ЗАВЕРШЕН";
-                        document.getElementById('v-rounds-container').innerHTML = '';
-                        document.getElementById('v-roster').innerText = '';
-                    }
-                });
-                return;
+            if(tab === 'current') {
+                document.getElementById('tab-btn-current').classList.add('active');
+                document.getElementById('tab-current').classList.add('active');
+            } else {
+                document.getElementById('tab-btn-finished').classList.add('active');
+                document.getElementById('tab-finished').classList.add('active');
             }
+        }
 
-            // ---------- Часы и дата ----------
-            window.updateLiveClock = function() {
-                const now = new Date();
-                const hours = String(now.getHours()).padStart(2, '0');
-                const minutes = String(now.getMinutes()).padStart(2, '0');
-                const seconds = String(now.getSeconds()).padStart(2, '0');
-                document.getElementById('live-clock').innerText = `${hours}:${minutes}:${seconds}`;
+        const isViewerMode = new URLSearchParams(window.location.search).has('live');
 
-                // Автообновление даты — только если её не меняли вручную и сессия не активна
-                if (!isSessionActive && !dateManuallyChanged) {
-                    const today = now.toISOString().split('T')[0];
-                    const dateInput = document.getElementById('match-date');
-                    if (dateInput.value !== today) {
-                        dateInput.value = today;
+        if (isViewerMode) {
+            document.getElementById('app-content').style.display = 'none';
+            document.getElementById('main-footer').style.display = 'none';
+            document.body.classList.add('viewer-mode');
+            document.getElementById('viewer-ui').style.display = 'block';
+
+            onSnapshot(liveDocRef, (docSnap) => {
+                if (docSnap.exists() && docSnap.data().active) {
+                    const data = docSnap.data();
+                    document.getElementById('v-score-nfs').innerText = data.scoreNfs;
+                    document.getElementById('v-score-enemy').innerText = data.scoreEnemy;
+                    document.getElementById('v-enemy-name').innerText = data.enemyGuild;
+                    document.getElementById('v-roster').innerText = "Состав: " + (data.roster || "Не указан");
+
+                    const container = document.getElementById('v-rounds-container');
+                    container.innerHTML = '';
+
+                    if (data.roundsData && data.roundsData.length > 0) {
+                        data.roundsData.forEach(r => {
+                            const div = document.createElement('div');
+                            div.className = 'viewer-round-item';
+                            div.innerHTML = `
+                                <div>
+                                    <div style="font-family:Oswald; font-size:14px; color:#888;">${r.time} ${r.isDrop ? '<span style="color:orange">(Не 8/8)</span>' : ''}</div>
+                                    <div style="font-size:14px; margin-top:5px;">${r.roster || ''}</div>
+                                </div>
+                                <div class="viewer-round-score">${r.nfs} : ${r.enemy}</div>
+                            `;
+                            container.appendChild(div);
+                        });
+                    } else {
+                        container.innerHTML = '<div style="text-align:center; color:#555; padding:20px;">Раунды еще не начались...</div>';
                     }
+                } else {
+                    document.getElementById('v-enemy-name').innerText = "МАТЧ ЗАВЕРШЕН";
+                    document.getElementById('v-rounds-container').innerHTML = '';
+                    document.getElementById('v-roster').innerText = '';
                 }
-            };
-            setInterval(window.updateLiveClock, 1000);
-            window.updateLiveClock();
+            });
+            throw new Error("Viewer mode active");
+        }
 
-            // Слушатель ручного изменения даты
-            document.getElementById('match-date').addEventListener('change', () => {
-                dateManuallyChanged = true;
+        window.updateLiveClock = function() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('live-clock').innerText = `${hours}:${minutes}:${seconds}`;
+            if (!isSessionActive) {
+                document.getElementById('match-time').value = `${hours}:${minutes}`;
+                document.getElementById('match-date').value = now.toISOString().split('T')[0];
+            }
+        };
+        setInterval(window.updateLiveClock, 1000);
+        window.updateLiveClock();
+
+        const canvas = document.getElementById('stars-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let sparks = [];
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        for (let i = 0; i < 110; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2 + 0.6,
+                speedY: Math.random() * 0.55 + 0.12,
+                opacity: Math.random() * 0.6 + 0.15,
+                pulse: Math.random() * 0.025 + 0.01
+            });
+        }
+
+        function spawnSparks(x, y) {
+            const count = 22;
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 1.5;
+                sparks.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    decay: Math.random() * 0.02 + 0.02,
+                    size: Math.random() * 2.5 + 1.2,
+                    hue: Math.random() > 0.3 ? 0 : 15
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.y -= p.speedY;
+                p.opacity += p.pulse;
+                if (p.opacity > 0.85 || p.opacity < 0.12) p.pulse = -p.pulse;
+                if (p.y < 0) { p.y = canvas.height; p.x = Math.random() * canvas.width; }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(230, 30, 30, ${p.opacity})`;
+                ctx.shadowColor = 'rgba(255, 0, 0, 0.7)';
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
             });
 
-            // ---------- Частицы ----------
-            const canvas = document.getElementById('stars-canvas');
-            const ctx = canvas.getContext('2d');
-            let particles = [];
-            let sparks = [];
+            sparks = sparks.filter(s => s.life > 0);
+            sparks.forEach(s => {
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vy += 0.08;
+                s.life -= s.decay;
 
-            function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-            window.addEventListener('resize', resizeCanvas);
-            resizeCanvas();
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${s.hue}, 100%, 60%, ${s.life})`;
+                ctx.shadowColor = 'rgba(255, 40, 40, 0.9)';
+                ctx.shadowBlur = 12;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
 
-            for (let i = 0; i < 110; i++) {
-                particles.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    radius: Math.random() * 2 + 0.6,
-                    speedY: Math.random() * 0.55 + 0.12,
-                    opacity: Math.random() * 0.6 + 0.15,
-                    pulse: Math.random() * 0.025 + 0.01
-                });
-            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
 
-            function spawnSparks(x, y) {
-                const count = 22;
-                for (let i = 0; i < count; i++) {
-                    const angle = Math.random() * Math.PI * 2;
-                    const speed = Math.random() * 5 + 1.5;
-                    sparks.push({
-                        x: x, y: y,
-                        vx: Math.cos(angle) * speed,
-                        vy: Math.sin(angle) * speed,
-                        life: 1,
-                        decay: Math.random() * 0.02 + 0.02,
-                        size: Math.random() * 2.5 + 1.2,
-                        hue: Math.random() > 0.3 ? 0 : 15
-                    });
-                }
-            }
+        function pulseScore(id) {
+            const el = document.getElementById(id);
+            el.classList.add('pulse-anim');
+            setTimeout(() => el.classList.remove('pulse-anim'), 150);
+        }
 
-            function animateParticles() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                particles.forEach(p => {
-                    p.y -= p.speedY;
-                    p.opacity += p.pulse;
-                    if (p.opacity > 0.85 || p.opacity < 0.12) p.pulse = -p.pulse;
-                    if (p.y < 0) { p.y = canvas.height; p.x = Math.random() * canvas.width; }
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(230, 30, 30, ${p.opacity})`;
-                    ctx.shadowColor = 'rgba(255, 0, 0, 0.7)';
-                    ctx.shadowBlur = 8;
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
-                });
-                sparks = sparks.filter(s => s.life > 0);
-                sparks.forEach(s => {
-                    s.x += s.vx; s.y += s.vy; s.vy += 0.08; s.life -= s.decay;
-                    ctx.beginPath();
-                    ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
-                    ctx.fillStyle = `hsla(${s.hue}, 100%, 60%, ${s.life})`;
-                    ctx.shadowColor = 'rgba(255, 40, 40, 0.9)';
-                    ctx.shadowBlur = 12;
-                    ctx.fill();
-                    ctx.shadowBlur = 0;
-                });
-                requestAnimationFrame(animateParticles);
-            }
-            animateParticles();
+        function scoreFlash(blockId) {
+            const block = document.getElementById(blockId);
+            if (!block) return;
+            const rect = block.getBoundingClientRect();
+            const flash = document.createElement('div');
+            flash.className = 'score-flash';
+            const size = Math.max(rect.width, rect.height) * 1.3;
+            flash.style.width = size + 'px';
+            flash.style.height = size + 'px';
+            flash.style.left = (rect.width / 2 - size / 2) + 'px';
+            flash.style.top = (rect.height / 2 - size / 2) + 'px';
+            block.appendChild(flash);
 
-            function pulseScore(id) {
-                const el = document.getElementById(id);
-                el.classList.add('pulse-anim');
-                setTimeout(() => el.classList.remove('pulse-anim'), 150);
-            }
+            const canvasRect = canvas.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2 - canvasRect.left;
+            const cy = rect.top + rect.height / 2 - canvasRect.top;
+            spawnSparks(cx, cy);
 
-            function scoreFlash(blockId) {
-                const block = document.getElementById(blockId);
-                if (!block) return;
-                const rect = block.getBoundingClientRect();
-                const flash = document.createElement('div');
-                flash.className = 'score-flash';
-                const size = Math.max(rect.width, rect.height) * 1.3;
-                flash.style.width = size + 'px';
-                flash.style.height = size + 'px';
-                flash.style.left = (rect.width / 2 - size / 2) + 'px';
-                flash.style.top = (rect.height / 2 - size / 2) + 'px';
-                block.appendChild(flash);
-                const canvasRect = canvas.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2 - canvasRect.left;
-                const cy = rect.top + rect.height / 2 - canvasRect.top;
-                spawnSparks(cx, cy);
-                setTimeout(() => flash.remove(), 650);
-            }
+            setTimeout(() => flash.remove(), 650);
+        }
 
-            // ---------- Игроки ----------
-            async function loadPlayersFromFirebase() {
-                try {
-                    const docSnap = await getDoc(rosterDocRef);
-                    if (docSnap.exists()) playerDatabase = docSnap.data().players || [];
-                    else { playerDatabase = ["Игрок 1", "Игрок 2", "Игрок 3", "Игрок 4"]; await setDoc(rosterDocRef, { players: playerDatabase }); }
-                } catch (e) {
-                    playerDatabase = JSON.parse(localStorage.getItem('nfs_players')) || ["Игрок 1", "Игрок 2", "Игрок 3", "Игрок 4"];
-                }
-                updateRosterSelects();
-                renderPlayerList();
-            }
+        async function loadPlayersFromFirebase() {
+            try {
+                const docSnap = await getDoc(rosterDocRef);
+                if (docSnap.exists()) playerDatabase = docSnap.data().players || [];
+                else { playerDatabase = ["Игрок 1", "Игрок 2", "Игрок 3", "Игрок 4"]; await setDoc(rosterDocRef, { players: playerDatabase }); }
+            } catch (e) { playerDatabase = JSON.parse(localStorage.getItem('nfs_players')) || ["Игрок 1", "Игрок 2", "Игрок 3", "Игрок 4"]; }
+            updateRosterSelects();
+            renderPlayerList();
+        }
 
-            async function savePlayersToFirebase() {
-                try {
-                    await setDoc(rosterDocRef, { players: playerDatabase });
-                    localStorage.setItem('nfs_players', JSON.stringify(playerDatabase));
-                } catch (e) { alert("Ошибка сохранения игроков."); }
-            }
+        async function savePlayersToFirebase() {
+            try {
+                await setDoc(rosterDocRef, { players: playerDatabase });
+                localStorage.setItem('nfs_players', JSON.stringify(playerDatabase));
+            } catch (e) { alert("Ошибка сохранения игроков."); }
+        }
 
-            window.openPlayerManager = () => document.getElementById('playerManagerModal').style.display = 'flex';
-            window.closePlayerManager = () => { document.getElementById('playerManagerModal').style.display = 'none'; updateRosterSelects(); };
+        window.openPlayerManager = () => document.getElementById('playerManagerModal').style.display = 'flex';
+        window.closePlayerManager = () => { document.getElementById('playerManagerModal').style.display = 'none'; updateRosterSelects(); };
 
-            window.addNewPlayer = async function() {
-                let name = document.getElementById('newPlayerName').value.trim();
-                if (name && !playerDatabase.includes(name)) {
-                    playerDatabase.push(name);
-                    await savePlayersToFirebase();
-                    document.getElementById('newPlayerName').value = '';
-                    renderPlayerList();
-                    updateRosterSelects();
-                }
-            };
-            window.removePlayer = async function(index) {
-                playerDatabase.splice(index, 1);
+        window.addNewPlayer = async function() {
+            let name = document.getElementById('newPlayerName').value.trim();
+            if (name && !playerDatabase.includes(name)) {
+                playerDatabase.push(name);
                 await savePlayersToFirebase();
+                document.getElementById('newPlayerName').value = '';
                 renderPlayerList();
                 updateRosterSelects();
-            };
+            }
+        }
+        window.removePlayer = async function(index) {
+            playerDatabase.splice(index, 1);
+            await savePlayersToFirebase();
+            renderPlayerList();
+            updateRosterSelects();
+        }
 
-            function renderPlayerList() {
-                const container = document.getElementById('playerListContainer');
+        function renderPlayerList() {
+            const container = document.getElementById('playerListContainer');
+            container.innerHTML = '';
+            playerDatabase.forEach((p, index) => {
+                const div = document.createElement('div');
+                div.style.display = 'flex'; div.style.justifyContent = 'space-between';
+                div.innerHTML = `<span>${p}</span><button onclick="removePlayer(${index})" style="background:none;border:none;color:red;cursor:pointer;">✕</button>`;
+                container.appendChild(div);
+            });
+        }
+
+        function updateRosterSelects() {
+            for (let i = 1; i <= 4; i++) {
+                let mainSelect = document.getElementById(`player${i}`);
+                let subSelect = document.getElementById(`player${i}_sub`);
+                let currentMainVal = mainSelect.value;
+                let currentSubVal = subSelect.value;
+                mainSelect.innerHTML = `<option value="">Игрок ${i}</option>`;
+                subSelect.innerHTML = `<option value="">Замена</option>`;
+                playerDatabase.forEach(p => {
+                    let opt1 = document.createElement('option'); opt1.value = p; opt1.textContent = p;
+                    let opt2 = document.createElement('option'); opt2.value = p; opt2.textContent = p;
+                    mainSelect.appendChild(opt1);
+                    subSelect.appendChild(opt2);
+                });
+                if (currentMainVal) mainSelect.value = currentMainVal;
+                if (currentSubVal) subSelect.value = currentSubVal;
+            }
+        }
+
+        window.toggleDrop = function(btn, playerIndex) {
+            droppedState[playerIndex] = !droppedState[playerIndex];
+            if (droppedState[playerIndex]) btn.classList.add('active');
+            else btn.classList.remove('active');
+            updateLiveSession();
+        }
+
+        window.startSession = function() {
+            document.getElementById('startScreen').style.display = 'none';
+            isSessionActive = true;
+            document.getElementById('score-nfs').value = 0;
+            document.getElementById('score-enemy').value = 0;
+
+            currentSessionRounds = [];
+            document.getElementById('current-history-list').innerHTML = '';
+            document.getElementById('enemy-guild-display').innerText = 'ВРАГ';
+            document.getElementById('enemy-guild-display').style.fontSize = '28px';
+            currentEnemyGuild = "";
+            droppedState = { 1: false, 2: false, 3: false, 4: false };
+            document.querySelectorAll('.drop-btn').forEach(btn => btn.classList.remove('active'));
+            updateRosterSelects();
+            clearRoster();
+            updateLiveSession();
+            switchTab('current');
+        };
+
+        window.openModal = function() {
+            if (!isSessionActive) return;
+            document.getElementById('guildModal').style.display = 'flex';
+            document.getElementById('guildInput').focus();
+            if (currentEnemyGuild) document.getElementById('guildInput').value = currentEnemyGuild;
+        };
+        window.setEnemyGuild = function() {
+            const val = document.getElementById('guildInput').value.trim().toUpperCase();
+            if (val) {
+                currentEnemyGuild = val;
+                document.getElementById('enemy-guild-display').innerText = val;
+                document.getElementById('guildModal').style.display = 'none';
+                updateLiveSession();
+            }
+        };
+        document.getElementById('guildInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') window.setEnemyGuild(); });
+
+        window.changeScore = function(id, amount) {
+            if (!isSessionActive) return;
+            const el = document.getElementById(id);
+            let val = parseInt(el.value) || 0;
+            val += amount;
+            if (val < 0) val = 0;
+            el.value = val;
+            pulseScore(id);
+            scoreFlash(id === 'score-nfs' ? 'score-block-nfs' : 'score-block-enemy');
+            updateLiveSession();
+        };
+
+        window.clearRoster = function() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`player${i}`).value = '';
+                document.getElementById(`player${i}_sub`).value = '';
+            }
+        };
+
+        function getRosterString() {
+            let roster = [];
+            for (let i = 1; i <= 4; i++) {
+                let name = document.getElementById(`player${i}`).value;
+                let sub = document.getElementById(`player${i}_sub`).value;
+                if (name) {
+                    let text = name;
+                    if (droppedState[i]) text = `<span class="dropped">${name}</span>`;
+                    if (sub) text += ` (замена: ${sub})`;
+                    roster.push(text);
+                }
+            }
+            return roster.join(', ');
+        }
+
+        window.startLiveBroadcast = async function() {
+            if (!isSessionActive) { alert("Сначала начните стак!"); return; }
+            isLiveBroadcast = true;
+            document.getElementById('live-btn').innerText = "🔴 LIVE ВКЛЮЧЕН (Скопировать ссылку)";
+            document.getElementById('live-btn').style.background = "#fff";
+            document.getElementById('live-btn').style.color = "#cc0000";
+
+            await updateLiveSession();
+
+            const currentUrl = window.location.href.split('?')[0];
+            const liveUrl = currentUrl + '?live=true';
+            navigator.clipboard.writeText(liveUrl).then(() => {
+                alert(`Ссылка на LIVE-табло скопирована!\n\nОтправь её зрителям:\n${liveUrl}`);
+            });
+        }
+
+        async function updateLiveSession() {
+            if (!isLiveBroadcast) return;
+            const scoreNfs = document.getElementById('score-nfs').value;
+            const scoreEnemy = document.getElementById('score-enemy').value;
+            const roster = getRosterString();
+
+            await setDoc(liveDocRef, {
+                active: true,
+                enemyGuild: currentEnemyGuild || "Ожидание...",
+                scoreNfs: scoreNfs,
+                scoreEnemy: scoreEnemy,
+                roster: roster,
+                roundsData: currentSessionRounds,
+                timestamp: Date.now()
+            });
+        }
+
+        window.saveRound = function() {
+            if (!isSessionActive) return;
+            if (!currentEnemyGuild) { alert('Сначала выбери врага!'); return; }
+            const scoreNfs = parseInt(document.getElementById('score-nfs').value) || 0;
+            const scoreEnemy = parseInt(document.getElementById('score-enemy').value) || 0;
+            const isDrop = document.getElementById('player-drop').checked;
+            if (scoreNfs === 0 && scoreEnemy === 0) { alert('Счет 0:0, нечего сохранять.'); return; }
+
+            const now = new Date();
+            const timeString = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const rosterString = getRosterString();
+
+            const roundData = { time: timeString, nfs: scoreNfs, enemy: scoreEnemy, isDrop: isDrop, roster: rosterString };
+            currentSessionRounds.unshift(roundData);
+            renderCurrentRounds();
+            updateLiveSession();
+
+            document.getElementById('player-drop').checked = false;
+        };
+
+        window.removeCurrentRound = function(index) {
+            if(confirm('Удалить этот раунд?')) {
+                currentSessionRounds.splice(index, 1);
+                renderCurrentRounds();
+                updateLiveSession();
+            }
+        }
+
+        window.openEditRound = function(index) {
+            editingRoundIndex = index;
+            const round = currentSessionRounds[index];
+            document.getElementById('editRoundRosterInput').value = round.roster.replace(/<[^>]*>/g, '');
+            document.getElementById('editRoundNfs').value = round.nfs;
+            document.getElementById('editRoundEnemy').value = round.enemy;
+            document.getElementById('editRoundModal').style.display = 'flex';
+        }
+
+        window.saveEditedRound = function() {
+            if (editingRoundIndex === null) return;
+            currentSessionRounds[editingRoundIndex].roster = document.getElementById('editRoundRosterInput').value;
+            currentSessionRounds[editingRoundIndex].nfs = parseInt(document.getElementById('editRoundNfs').value) || 0;
+            currentSessionRounds[editingRoundIndex].enemy = parseInt(document.getElementById('editRoundEnemy').value) || 0;
+            document.getElementById('editRoundModal').style.display = 'none';
+            editingRoundIndex = null;
+            renderCurrentRounds();
+            updateLiveSession();
+        }
+
+        function renderCurrentRounds() {
+            const list = document.getElementById('current-history-list');
+            list.innerHTML = '';
+            currentSessionRounds.forEach((round, index) => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; width:100%;">
+                        <div class="history-info">
+                            <div class="history-date">${round.time}</div>
+                            ${round.isDrop ? '<div class="history-note">Не 8/8</div>' : ''}
+                        </div>
+                        <div style="display:flex; align-items:center;">
+                            <div class="history-score">${round.nfs} : ${round.enemy}</div>
+                        </div>
+                    </div>
+                    <div class="history-roster" style="margin-top:8px;"><span>Состав:</span> ${round.roster}</div>
+                    <div class="history-controls">
+                        <button class="ctrl-btn" onclick="openEditRound(${index})">✏️ Изменить</button>
+                        <button class="ctrl-btn" style="color:var(--accent-red)" onclick="removeCurrentRound(${index})">🗑️ Удалить</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        window.finishMatch = async function() {
+            if (!isSessionActive) return;
+            if (currentSessionRounds.length === 0) { alert('Вы не сохранили ни одного раунда!'); return; }
+            const finalNfs = parseInt(document.getElementById('score-nfs').value) || 0;
+            const finalEnemy = parseInt(document.getElementById('score-enemy').value) || 0;
+            const lastRound = currentSessionRounds[0];
+            const totalNfs = finalNfs !== 0 ? finalNfs : lastRound.nfs;
+            const totalEnemy = finalEnemy !== 0 ? finalEnemy : lastRound.enemy;
+            const finalRoster = getRosterString();
+            const date = document.getElementById('match-date').value;
+            const matchData = {
+                timestamp: Date.now(),
+                date: date,
+                enemy: currentEnemyGuild,
+                scoreNfs: totalNfs,
+                scoreEnemy: totalEnemy,
+                rounds: currentSessionRounds.length,
+                roundsData: currentSessionRounds,
+                isDrop: currentSessionRounds.some(r => r.isDrop),
+                roster: finalRoster
+            };
+            try {
+                await addDoc(matchesCollection, matchData);
+                document.getElementById('startScreen').style.display = 'flex';
+                isSessionActive = false;
+
+                if(isLiveBroadcast) {
+                    isLiveBroadcast = false;
+                    await setDoc(liveDocRef, { active: false });
+                    document.getElementById('live-btn').innerText = "🔴 Включить LIVE-ТАБЛО";
+                    document.getElementById('live-btn').style.background = "";
+                    document.getElementById('live-btn').style.color = "";
+                }
+                switchTab('finished');
+            } catch (e) { alert("Ошибка!"); }
+        };
+
+        window.openEditRoster = function(id) {
+            editingMatchId = id;
+            let match = globalMatches.find(m => m.id === id);
+            if (match) {
+                let cleanRoster = match.roster.replace(/<[^>]*>/g, '');
+                document.getElementById('editRosterInput').value = cleanRoster || '';
+                document.getElementById('editRosterModal').style.display = 'flex';
+                document.getElementById('editRosterInput').focus();
+            }
+        };
+        window.saveEditedRoster = async function() {
+            if (!editingMatchId) return;
+            let newRoster = document.getElementById('editRosterInput').value.trim();
+            try {
+                await updateDoc(doc(db, "nfs_matches", editingMatchId), { roster: newRoster });
+                document.getElementById('editRosterModal').style.display = 'none';
+                editingMatchId = null;
+            } catch (e) {}
+        };
+        window.deleteMatch = async function(id) {
+            if (confirm('Удалить матч из истории?')) {
+                try { await deleteDoc(doc(db, "nfs_matches", id)); } catch (e) {}
+            }
+        };
+
+        window.viewRounds = function(id) {
+            let match = globalMatches.find(m => m.id === id);
+            if (match && match.roundsData) {
+                const container = document.getElementById('roundsListContainer');
                 container.innerHTML = '';
-                playerDatabase.forEach((p, index) => {
+                match.roundsData.forEach(round => {
                     const div = document.createElement('div');
-                    div.style.display = 'flex'; div.style.justifyContent = 'space-between';
-                    div.innerHTML = `<span>${p}</span><button onclick="removePlayer(${index})" style="background:none;border:none;color:red;cursor:pointer;">✕</button>`;
+                    div.style.padding = '5px 0'; div.style.borderBottom = '1px solid var(--border-color)';
+                    div.innerHTML = `<div>${round.time} ${round.isDrop ? '(Не 8/8)' : ''}</div><div>${round.roster || ''}</div><div style="font-weight:bold; color:var(--accent-red)">${round.nfs} : ${round.enemy}</div>`;
                     container.appendChild(div);
                 });
+                document.getElementById('viewRoundsModal').style.display = 'flex';
+            } else alert("История раундов недоступна.");
+        }
+
+        window.exportAllToCSV = function() {
+            if(globalMatches.length === 0) { alert("Нет матчей для экспорта."); return; }
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+            csvContent += "Дата,Противник,Счет NFS,Счет Врага,Раундов,Вылеты,Состав\n";
+
+            globalMatches.forEach(m => {
+                let cleanRoster = m.roster.replace(/<[^>]*>/g, '');
+                let dropText = m.isDrop ? "Да" : "Нет";
+                csvContent += `${m.date},${m.enemy},${m.scoreNfs},${m.scoreEnemy},${m.rounds},${dropText},"${cleanRoster}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "nfs_all_matches.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        window.toggleAccordion = function(event, id) {
+            if (event.target.tagName === 'BUTTON') return;
+            const content = document.getElementById(`acc-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.innerText = '▼';
+            } else {
+                content.classList.add('open');
+                icon.innerText = '▲';
             }
+        }
 
-            function updateRosterSelects() {
-                for (let i = 1; i <= 4; i++) {
-                    let mainSelect = document.getElementById(`player${i}`);
-                    let subSelect = document.getElementById(`player${i}_sub`);
-                    let currentMainVal = mainSelect.value;
-                    let currentSubVal = subSelect.value;
-                    mainSelect.innerHTML = `<option value="">Игрок ${i}</option>`;
-                    subSelect.innerHTML = `<option value="">Замена</option>`;
-                    playerDatabase.forEach(p => {
-                        let opt1 = document.createElement('option'); opt1.value = p; opt1.textContent = p;
-                        let opt2 = document.createElement('option'); opt2.value = p; opt2.textContent = p;
-                        mainSelect.appendChild(opt1);
-                        subSelect.appendChild(opt2);
-                    });
-                    if (currentMainVal) mainSelect.value = currentMainVal;
-                    if (currentSubVal) subSelect.value = currentSubVal;
-                }
-                // Подписка на изменение состава
-                for (let i = 1; i <= 4; i++) {
-                    const main = document.getElementById(`player${i}`);
-                    const sub = document.getElementById(`player${i}_sub`);
-                    if (!main.dataset.listenerAdded) {
-                        main.addEventListener('change', () => updateLiveSession());
-                        main.dataset.listenerAdded = '1';
-                    }
-                    if (!sub.dataset.listenerAdded) {
-                        sub.addEventListener('change', () => updateLiveSession());
-                        sub.dataset.listenerAdded = '1';
-                    }
-                }
-            }
+        function loadFinishedHistory() {
+            const q = query(matchesCollection, orderBy("timestamp", "desc"));
+            onSnapshot(q, (snapshot) => {
+                globalMatches = [];
+                const historyList = document.getElementById('finished-history-list');
+                historyList.innerHTML = '';
+                snapshot.forEach((docSnap) => {
+                    const match = docSnap.data();
+                    match.id = docSnap.id;
+                    globalMatches.push(match);
 
-            window.toggleDrop = function(btn, playerIndex) {
-                droppedState[playerIndex] = !droppedState[playerIndex];
-                if (droppedState[playerIndex]) btn.classList.add('active');
-                else btn.classList.remove('active');
-                updateLiveSession();
-            };
-
-            // ---------- Сессия ----------
-            window.startSession = function() {
-                document.getElementById('startScreen').style.display = 'none';
-                isSessionActive = true;
-                document.getElementById('score-nfs').value = 0;
-                document.getElementById('score-enemy').value = 0;
-
-                currentSessionRounds = [];
-                document.getElementById('current-history-list').innerHTML = '';
-                document.getElementById('enemy-guild-display').innerText = 'ВРАГ';
-                document.getElementById('enemy-guild-display').style.fontSize = '28px';
-                currentEnemyGuild = "";
-                droppedState = { 1: false, 2: false, 3: false, 4: false };
-                document.querySelectorAll('.drop-btn').forEach(btn => btn.classList.remove('active'));
-                updateRosterSelects();
-                clearRoster();
-
-                // Фиксируем текущую дату при старте
-                const today = new Date().toISOString().split('T')[0];
-                const dateInput = document.getElementById('match-date');
-                dateInput.value = today;
-                dateManuallyChanged = false;
-
-                updateLiveSession();
-                switchTab('current');
-            };
-
-            window.openModal = function() {
-                if (!isSessionActive) return;
-                document.getElementById('guildModal').style.display = 'flex';
-                document.getElementById('guildInput').focus();
-                if (currentEnemyGuild) document.getElementById('guildInput').value = currentEnemyGuild;
-            };
-            window.setEnemyGuild = function() {
-                const val = document.getElementById('guildInput').value.trim().toUpperCase();
-                if (val) {
-                    currentEnemyGuild = val;
-                    document.getElementById('enemy-guild-display').innerText = val;
-                    document.getElementById('guildModal').style.display = 'none';
-                    updateLiveSession();
-                }
-            };
-            document.getElementById('guildInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') window.setEnemyGuild(); });
-
-            window.changeScore = function(id, amount) {
-                if (!isSessionActive) return;
-                const el = document.getElementById(id);
-                let val = parseInt(el.value) || 0;
-                val += amount;
-                if (val < 0) val = 0;
-                el.value = val;
-                pulseScore(id);
-                scoreFlash(id === 'score-nfs' ? 'score-block-nfs' : 'score-block-enemy');
-                updateLiveSession();
-            };
-
-            // Ручной ввод в score-input — тоже триггерит LIVE
-            document.getElementById('score-nfs').addEventListener('input', () => updateLiveSession());
-            document.getElementById('score-enemy').addEventListener('input', () => updateLiveSession());
-            document.getElementById('player-drop').addEventListener('change', () => updateLiveSession());
-
-            window.clearRoster = function() {
-                for (let i = 1; i <= 4; i++) {
-                    document.getElementById(`player${i}`).value = '';
-                    document.getElementById(`player${i}_sub`).value = '';
-                }
-            };
-
-            function getRosterString() {
-                let roster = [];
-                for (let i = 1; i <= 4; i++) {
-                    let name = document.getElementById(`player${i}`).value;
-                    let sub = document.getElementById(`player${i}_sub`).value;
-                    if (name) {
-                        let text = name;
-                        if (droppedState[i]) text = `<span class="dropped">${name}</span>`;
-                        if (sub) text += ` (замена: ${sub})`;
-                        roster.push(text);
-                    }
-                }
-                return roster.join(', ');
-            }
-
-            // ---------- LIVE ----------
-            window.startLiveBroadcast = async function() {
-                if (!isSessionActive) { alert("Сначала начните стак!"); return; }
-                isLiveBroadcast = true;
-                document.getElementById('live-btn').innerText = "🔴 LIVE ВКЛЮЧЕН (Скопировать ссылку)";
-                document.getElementById('live-btn').style.background = "#fff";
-                document.getElementById('live-btn').style.color = "#cc0000";
-
-                await updateLiveSession();
-
-                const currentUrl = window.location.href.split('?')[0];
-                const liveUrl = currentUrl + '?live=true';
-
-                try {
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        await navigator.clipboard.writeText(liveUrl);
-                        alert(`Ссылка на LIVE-табло скопирована!\n\nОтправь её зрителям:\n${liveUrl}`);
-                    } else {
-                        throw new Error('Clipboard API недоступен');
-                    }
-                } catch (e) {
-                    prompt('Скопируйте ссылку вручную (Ctrl+C):', liveUrl);
-                }
-            };
-
-            async function updateLiveSession() {
-                if (!isLiveBroadcast) return;
-                try {
-                    const scoreNfs = parseInt(document.getElementById('score-nfs').value) || 0;
-                    const scoreEnemy = parseInt(document.getElementById('score-enemy').value) || 0;
-                    const roster = getRosterString();
-
-                    const payload = sanitizeForFirestore({
-                        active: true,
-                        enemyGuild: currentEnemyGuild || "Ожидание...",
-                        scoreNfs: scoreNfs,
-                        scoreEnemy: scoreEnemy,
-                        roster: roster,
-                        roundsData: currentSessionRounds,
-                        timestamp: Date.now()
-                    });
-
-                    await setDoc(liveDocRef, payload);
-                } catch (e) {
-                    console.error("Ошибка обновления LIVE:", e);
-                }
-            }
-
-            // ---------- Раунды ----------
-            window.saveRound = function() {
-                if (!isSessionActive) return;
-                if (!currentEnemyGuild) { alert('Сначала выбери врага!'); return; }
-                const scoreNfs = parseInt(document.getElementById('score-nfs').value) || 0;
-                const scoreEnemy = parseInt(document.getElementById('score-enemy').value) || 0;
-                const isDrop = document.getElementById('player-drop').checked;
-                if (scoreNfs === 0 && scoreEnemy === 0) { alert('Счет 0:0, нечего сохранять.'); return; }
-
-                const now = new Date();
-                const timeString = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                const rosterString = getRosterString();
-
-                const roundData = { time: timeString, nfs: scoreNfs, enemy: scoreEnemy, isDrop: isDrop, roster: rosterString };
-                currentSessionRounds.unshift(roundData);
-                renderCurrentRounds();
-                updateLiveSession();
-
-                document.getElementById('player-drop').checked = false;
-            };
-
-            window.removeCurrentRound = function(index) {
-                if(confirm('Удалить этот раунд?')) {
-                    currentSessionRounds.splice(index, 1);
-                    renderCurrentRounds();
-                    updateLiveSession();
-                }
-            };
-
-            window.openEditRound = function(index) {
-                editingRoundIndex = index;
-                const round = currentSessionRounds[index];
-                document.getElementById('editRoundRosterInput').value = round.roster.replace(/<[^>]*>/g, '');
-                document.getElementById('editRoundNfs').value = round.nfs;
-                document.getElementById('editRoundEnemy').value = round.enemy;
-                document.getElementById('editRoundModal').style.display = 'flex';
-            };
-
-            window.saveEditedRound = function() {
-                if (editingRoundIndex === null) return;
-                currentSessionRounds[editingRoundIndex].roster = document.getElementById('editRoundRosterInput').value;
-                currentSessionRounds[editingRoundIndex].nfs = parseInt(document.getElementById('editRoundNfs').value) || 0;
-                currentSessionRounds[editingRoundIndex].enemy = parseInt(document.getElementById('editRoundEnemy').value) || 0;
-                document.getElementById('editRoundModal').style.display = 'none';
-                editingRoundIndex = null;
-                renderCurrentRounds();
-                updateLiveSession();
-            };
-
-            function renderCurrentRounds() {
-                const list = document.getElementById('current-history-list');
-                list.innerHTML = '';
-                currentSessionRounds.forEach((round, index) => {
                     const item = document.createElement('div');
                     item.className = 'history-item';
+                    const dateObj = new Date(match.date);
+                    const formattedDate = dateObj.toLocaleDateString('ru-RU');
+
+                    let winIcon = match.scoreNfs > match.scoreEnemy ? '<span style="color:gold">🏆</span>' : (match.scoreNfs < match.scoreEnemy ? '<span style="color:gray">💀</span>' : '<span style="color:orange">🔥</span>');
+
                     item.innerHTML = `
-                        <div style="display:flex; justify-content:space-between; width:100%;">
+                        <div class="history-main-row" onclick="toggleAccordion(event, '${match.id}')">
                             <div class="history-info">
-                                <div class="history-date">${round.time}</div>
-                                ${round.isDrop ? '<div class="history-note">Не 8/8</div>' : ''}
+                                <div class="history-date">${formattedDate} (${match.rounds} р.)</div>
+                                <div class="history-matchup">${winIcon} NFS vs ${match.enemy}</div>
                             </div>
-                            <div style="display:flex; align-items:center;">
-                                <div class="history-score">${round.nfs} : ${round.enemy}</div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div class="history-score">${match.scoreNfs} : ${match.scoreEnemy}</div>
+                                <div id="icon-${match.id}" style="color:var(--text-muted); font-size:12px;">▼</div>
                             </div>
                         </div>
-                        <div class="history-roster" style="margin-top:8px;"><span>Состав:</span> ${round.roster}</div>
-                        <div class="history-controls">
-                            <button class="ctrl-btn" onclick="openEditRound(${index})">✏️ Изменить</button>
-                            <button class="ctrl-btn" style="color:var(--accent-red)" onclick="removeCurrentRound(${index})">🗑️ Удалить</button>
+                        <div class="accordion-content" id="acc-${match.id}">
+                            ${match.isDrop ? '<div class="history-note">Были вылеты</div>' : ''}
+                            <div class="history-roster" style="margin-top:10px;">
+                                <span>Состав:</span> ${match.roster || 'Не указан'}
+                            </div>
+                            <div class="history-controls">
+                                <button class="ctrl-btn" onclick="openEditRoster('${match.id}')">✏️ Изменить</button>
+                                <button class="ctrl-btn" onclick="viewRounds('${match.id}')">👁️ Раунды</button>
+                                <button class="ctrl-btn" onclick="copyMatchToClipboard('${match.id}')">📋 Скопировать</button>
+                                <button class="ctrl-btn" onclick="downloadMatchTXT('${match.id}')">⬇️ Скачать</button>
+                                <button class="ctrl-btn delete-btn" onclick="deleteMatch('${match.id}')">🗑️ Удалить</button>
+                            </div>
                         </div>
                     `;
-                    list.appendChild(item);
+                    historyList.appendChild(item);
+                });
+            });
+        }
+
+        window.copyMatchToClipboard = function(id) {
+            let match = globalMatches.find(m => m.id === id);
+            if (!match) return;
+
+            let cleanRoster = match.roster.replace(/<[^>]*>/g, '');
+            let text = `📅 Дата: ${match.date}\n⚔️ Против: ${match.enemy}\n🏆 Итоговый счет: ${match.scoreNfs} : ${match.scoreEnemy}\n👥 Состав: ${cleanRoster}\n`;
+            if (match.isDrop) text += `⚠️ Играли не 8/8\n`;
+
+            if (match.roundsData && match.roundsData.length > 0) {
+                text += `\n--- ИСТОРИЯ РАУНДОВ ---\n`;
+                match.roundsData.forEach((r, i) => {
+                    let cleanRRoster = r.roster ? r.roster.replace(/<[^>]*>/g, '') : '';
+                    text += `${i+1}. [${r.time}] Счет: ${r.nfs} : ${r.enemy} ${r.isDrop ? '(Не 8/8)' : ''} | Состав: ${cleanRRoster}\n`;
                 });
             }
 
-            // ---------- Завершение матча ----------
-            window.finishMatch = async function() {
-                if (!isSessionActive) return;
-                if (currentSessionRounds.length === 0) { alert('Вы не сохранили ни одного раунда!'); return; }
-                if (!currentEnemyGuild) { alert('Не выбрана гильдия врага!'); return; }
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Полный текст (с раундами) скопирован!');
+            }).catch(err => {
+                alert('Ошибка при копировании: ' + err);
+            });
+        }
 
-                const finalNfs = parseInt(document.getElementById('score-nfs').value) || 0;
-                const finalEnemy = parseInt(document.getElementById('score-enemy').value) || 0;
-                const lastRound = currentSessionRounds[0];
-                const totalNfs = finalNfs !== 0 ? finalNfs : lastRound.nfs;
-                const totalEnemy = finalEnemy !== 0 ? finalEnemy : lastRound.enemy;
-                const finalRoster = getRosterString();
-                const date = document.getElementById('match-date').value || new Date().toISOString().split('T')[0];
+        window.downloadMatchTXT = function(id) {
+            let match = globalMatches.find(m => m.id === id);
+            if (!match) return;
 
-                // Готовим roundsData без undefined
-                const cleanRounds = currentSessionRounds.map(r => ({
-                    time: r.time || '',
-                    nfs: r.nfs || 0,
-                    enemy: r.enemy || 0,
-                    isDrop: !!r.isDrop,
-                    roster: r.roster || ''
-                }));
+            let cleanRoster = match.roster.replace(/<[^>]*>/g, '');
+            let text = `--- NFS GUILD STATS ---\n\nДата: ${match.date}\nПротивник: ${match.enemy}\nИтоговый счет: ${match.scoreNfs} : ${match.scoreEnemy}\nСостав: ${cleanRoster}\n`;
+            if (match.isDrop) text += `Примечание: играли не 8/8\n`;
 
-                const matchData = sanitizeForFirestore({
-                    timestamp: Date.now(),
-                    date: date,
-                    enemy: currentEnemyGuild,
-                    scoreNfs: totalNfs,
-                    scoreEnemy: totalEnemy,
-                    rounds: currentSessionRounds.length,
-                    roundsData: cleanRounds,
-                    isDrop: currentSessionRounds.some(r => r.isDrop),
-                    roster: finalRoster
-                });
-
-                try {
-                    await addDoc(matchesCollection, matchData);
-
-                    document.getElementById('startScreen').style.display = 'flex';
-                    isSessionActive = false;
-                    currentSessionRounds = [];
-
-                    if(isLiveBroadcast) {
-                        isLiveBroadcast = false;
-                        await setDoc(liveDocRef, { active: false });
-                        document.getElementById('live-btn').innerText = "🔴 Включить LIVE-ТАБЛО";
-                        document.getElementById('live-btn').style.background = "";
-                        document.getElementById('live-btn').style.color = "";
-                    }
-                    switchTab('finished');
-                } catch (e) {
-                    console.error("Ошибка сохранения матча:", e);
-                    alert("Ошибка сохранения матча:\n" + (e.message || e.code || JSON.stringify(e)));
-                }
-            };
-
-            // ---------- История завершённых ----------
-            window.openEditRoster = function(id) {
-                editingMatchId = id;
-                let match = globalMatches.find(m => m.id === id);
-                if (match) {
-                    let cleanRoster = match.roster.replace(/<[^>]*>/g, '');
-                    document.getElementById('editRosterInput').value = cleanRoster || '';
-                    document.getElementById('editRosterModal').style.display = 'flex';
-                    document.getElementById('editRosterInput').focus();
-                }
-            };
-            window.saveEditedRoster = async function() {
-                if (!editingMatchId) return;
-                let newRoster = document.getElementById('editRosterInput').value.trim();
-                try {
-                    await updateDoc(doc(db, "nfs_matches", editingMatchId), { roster: newRoster });
-                    document.getElementById('editRosterModal').style.display = 'none';
-                    editingMatchId = null;
-                } catch (e) {
-                    alert("Ошибка сохранения состава: " + e.message);
-                }
-            };
-            window.deleteMatch = async function(id) {
-                if (confirm('Удалить матч из истории?')) {
-                    try { await deleteDoc(doc(db, "nfs_matches", id)); } catch (e) {}
-                }
-            };
-
-            window.viewRounds = function(id) {
-                let match = globalMatches.find(m => m.id === id);
-                if (match && match.roundsData) {
-                    const container = document.getElementById('roundsListContainer');
-                    container.innerHTML = '';
-                    match.roundsData.forEach(round => {
-                        const div = document.createElement('div');
-                        div.style.padding = '5px 0'; div.style.borderBottom = '1px solid var(--border-color)';
-                        div.innerHTML = `<div>${round.time} ${round.isDrop ? '(Не 8/8)' : ''}</div><div>${round.roster || ''}</div><div style="font-weight:bold; color:var(--accent-red)">${round.nfs} : ${round.enemy}</div>`;
-                        container.appendChild(div);
-                    });
-                    document.getElementById('viewRoundsModal').style.display = 'flex';
-                } else alert("История раундов недоступна.");
-            };
-
-            window.exportAllToCSV = function() {
-                if(globalMatches.length === 0) { alert("Нет матчей для экспорта."); return; }
-                let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
-                csvContent += "Дата,Противник,Счет NFS,Счет Врага,Раундов,Вылеты,Состав\n";
-
-                globalMatches.forEach(m => {
-                    let cleanRoster = (m.roster || '').replace(/<[^>]*>/g, '');
-                    let dropText = m.isDrop ? "Да" : "Нет";
-                    csvContent += `${m.date},${m.enemy},${m.scoreNfs},${m.scoreEnemy},${m.rounds},${dropText},"${cleanRoster}"\n`;
-                });
-
-                const encodedUri = encodeURI(csvContent);
-                const link = document.createElement("a");
-                link.setAttribute("href", encodedUri);
-                link.setAttribute("download", "nfs_all_matches.csv");
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            };
-
-            window.toggleAccordion = function(event, id) {
-                if (event.target.tagName === 'BUTTON') return;
-                const content = document.getElementById(`acc-${id}`);
-                const icon = document.getElementById(`icon-${id}`);
-                if (content.classList.contains('open')) {
-                    content.classList.remove('open');
-                    icon.innerText = '▼';
-                } else {
-                    content.classList.add('open');
-                    icon.innerText = '▲';
-                }
-            };
-
-            function loadFinishedHistory() {
-                const q = query(matchesCollection, orderBy("timestamp", "desc"));
-                onSnapshot(q, (snapshot) => {
-                    globalMatches = [];
-                    const historyList = document.getElementById('finished-history-list');
-                    historyList.innerHTML = '';
-                    snapshot.forEach((docSnap) => {
-                        const match = docSnap.data();
-                        match.id = docSnap.id;
-                        globalMatches.push(match);
-
-                        const item = document.createElement('div');
-                        item.className = 'history-item';
-                        const dateObj = new Date(match.date);
-                        const formattedDate = isNaN(dateObj) ? (match.date || '—') : dateObj.toLocaleDateString('ru-RU');
-
-                        let winIcon = match.scoreNfs > match.scoreEnemy ? '<span style="color:gold">🏆</span>' : (match.scoreNfs < match.scoreEnemy ? '<span style="color:gray">💀</span>' : '<span style="color:orange">🔥</span>');
-
-                        item.innerHTML = `
-                            <div class="history-main-row" onclick="toggleAccordion(event, '${match.id}')">
-                                <div class="history-info">
-                                    <div class="history-date">${formattedDate} (${match.rounds} р.)</div>
-                                    <div class="history-matchup">${winIcon} NFS vs ${match.enemy}</div>
-                                </div>
-                                <div style="display:flex; align-items:center; gap:10px;">
-                                    <div class="history-score">${match.scoreNfs} : ${match.scoreEnemy}</div>
-                                    <div id="icon-${match.id}" style="color:var(--text-muted); font-size:12px;">▼</div>
-                                </div>
-                            </div>
-                            <div class="accordion-content" id="acc-${match.id}">
-                                ${match.isDrop ? '<div class="history-note">Были вылеты</div>' : ''}
-                                <div class="history-roster" style="margin-top:10px;">
-                                    <span>Состав:</span> ${match.roster || 'Не указан'}
-                                </div>
-                                <div class="history-controls">
-                                    <button class="ctrl-btn" onclick="openEditRoster('${match.id}')">✏️ Изменить</button>
-                                    <button class="ctrl-btn" onclick="viewRounds('${match.id}')">👁️ Раунды</button>
-                                    <button class="ctrl-btn" onclick="copyMatchToClipboard('${match.id}')">📋 Скопировать</button>
-                                    <button class="ctrl-btn" onclick="downloadMatchTXT('${match.id}')">⬇️ Скачать</button>
-                                    <button class="ctrl-btn delete-btn" onclick="deleteMatch('${match.id}')">🗑️ Удалить</button>
-                                </div>
-                            </div>
-                        `;
-                        historyList.appendChild(item);
-                    });
+            if (match.roundsData && match.roundsData.length > 0) {
+                text += `\n--- ИСТОРИЯ РАУНДОВ ---\n`;
+                match.roundsData.forEach((r, i) => {
+                    let cleanRRoster = r.roster ? r.roster.replace(/<[^>]*>/g, '') : '';
+                    text += `Раунд ${i+1} [${r.time}]: ${r.nfs} : ${r.enemy} ${r.isDrop ? '(Не 8/8)' : ''}\nСостав: ${cleanRRoster}\n\n`;
                 });
             }
 
-            window.copyMatchToClipboard = function(id) {
-                let match = globalMatches.find(m => m.id === id);
-                if (!match) return;
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `match_${match.enemy}_${match.date}.txt`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
 
-                let cleanRoster = (match.roster || '').replace(/<[^>]*>/g, '');
-                let text = `📅 Дата: ${match.date}\n⚔️ Против: ${match.enemy}\n🏆 Итоговый счет: ${match.scoreNfs} : ${match.scoreEnemy}\n👥 Состав: ${cleanRoster}\n`;
-                if (match.isDrop) text += `⚠️ Играли не 8/8\n`;
-
-                if (match.roundsData && match.roundsData.length > 0) {
-                    text += `\n--- ИСТОРИЯ РАУНДОВ ---\n`;
-                    match.roundsData.forEach((r, i) => {
-                        let cleanRRoster = r.roster ? r.roster.replace(/<[^>]*>/g, '') : '';
-                        text += `${i+1}. [${r.time}] Счет: ${r.nfs} : ${r.enemy} ${r.isDrop ? '(Не 8/8)' : ''} | Состав: ${cleanRRoster}\n`;
-                    });
-                }
-
-                navigator.clipboard.writeText(text).then(() => {
-                    alert('Полный текст (с раундами) скопирован!');
-                }).catch(err => {
-                    alert('Ошибка при копировании: ' + err);
-                });
-            };
-
-            window.downloadMatchTXT = function(id) {
-                let match = globalMatches.find(m => m.id === id);
-                if (!match) return;
-
-                let cleanRoster = (match.roster || '').replace(/<[^>]*>/g, '');
-                let text = `--- NFS GUILD STATS ---\n\nДата: ${match.date}\nПротивник: ${match.enemy}\nИтоговый счет: ${match.scoreNfs} : ${match.scoreEnemy}\nСостав: ${cleanRoster}\n`;
-                if (match.isDrop) text += `Примечание: играли не 8/8\n`;
-
-                if (match.roundsData && match.roundsData.length > 0) {
-                    text += `\n--- ИСТОРИЯ РАУНДОВ ---\n`;
-                    match.roundsData.forEach((r, i) => {
-                        let cleanRRoster = r.roster ? r.roster.replace(/<[^>]*>/g, '') : '';
-                        text += `Раунд ${i+1} [${r.time}]: ${r.nfs} : ${r.enemy} ${r.isDrop ? '(Не 8/8)' : ''}\nСостав: ${cleanRRoster}\n\n`;
-                    });
-                }
-
-                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.setAttribute("href", url);
-                link.setAttribute("download", `match_${match.enemy}_${match.date}.txt`);
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }
-
-            // ---------- Переключение вкладок ----------
-            window.switchTab = function(tab) {
-                document.getElementById('tab-btn-current').classList.remove('active');
-                document.getElementById('tab-btn-finished').classList.remove('active');
-                document.getElementById('tab-current').classList.remove('active');
-                document.getElementById('tab-finished').classList.remove('active');
-
-                if(tab === 'current') {
-                    document.getElementById('tab-btn-current').classList.add('active');
-                    document.getElementById('tab-current').classList.add('active');
-                } else {
-                    document.getElementById('tab-btn-finished').classList.add('active');
-                    document.getElementById('tab-finished').classList.add('active');
-                }
-            };
-
-            // ---------- Инициализация ----------
+        document.addEventListener('DOMContentLoaded', async () => {
             await loadPlayersFromFirebase();
             loadFinishedHistory();
-        })();
+        });
     </script>
 </body>
 </html>
