@@ -489,6 +489,31 @@
         }
         .help-close-btn:hover { background: #ff1a1a; box-shadow: 0 0 22px var(--accent-glow); }
 
+        /* ПАПКИ */
+        .folders-bar {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px;
+            align-items: center;
+        }
+        .folder-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(204,0,0,0.12);
+            border: 1px solid rgba(204,0,0,0.45);
+            padding: 6px 10px; border-radius: 8px;
+            font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: 1px;
+            color: var(--text-main); cursor: pointer;
+        }
+        .folder-chip.active { background: var(--accent-red); border-color: var(--accent-red); color: white; box-shadow: 0 0 12px var(--accent-glow); }
+        .folder-chip .del-folder { background:none; border:none; color:#fff; cursor:pointer; font-size:11px; opacity:0.7; }
+        .folder-chip .del-folder:hover { opacity:1; }
+
+        .folder-header {
+            display: flex; justify-content: space-between; align-items: center;
+            font-family: 'Oswald', sans-serif; color: var(--text-muted);
+            font-size: 14px; letter-spacing: 1px; margin: 12px 0 8px 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.15); padding-bottom: 4px;
+            text-transform: uppercase;
+        }
+
         @media (max-width: 900px) {
             .main-content { flex-direction: column; }
             .left-panel { padding: 15px; }
@@ -663,9 +688,11 @@
             </div>
 
             <div class="tab-content" id="tab-finished">
-                <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px; gap:8px; flex-wrap:wrap;">
+                    <button class="manage-btn" onclick="openCreateFolder()" style="font-size:11px; padding:6px 12px;">📁 Создать папку</button>
                     <button class="manage-btn" onclick="exportAllToCSV()" style="font-size:11px; padding:6px 12px;">⬇️ Скачать CSV</button>
                 </div>
+                <div class="folders-bar" id="folders-bar"></div>
                 <div id="finished-history-list"></div>
             </div>
         </div>
@@ -740,6 +767,15 @@
         </div>
     </div>
 
+    <!-- МОДАЛКА СОЗДАНИЯ/ВЫБОРА ПАПКИ -->
+    <div class="modal-overlay" id="folderModal">
+        <div class="modal-content">
+            <h3>Папка</h3>
+            <input type="text" id="folderNameInput" class="modal-input" placeholder="Название папки...">
+            <button class="modal-btn" onclick="confirmFolder()">ОК</button>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="helpModal">
         <div class="help-modal-content">
             <h2>📖 Инструкция</h2>
@@ -790,6 +826,11 @@
             </div>
 
             <div class="help-block">
+                <h3>Папки</h3>
+                <p>В «Завершенных» можно создавать папки по соперникам и раскладывать матчи. Кнопка «📁 В папку» у каждого матча.</p>
+            </div>
+
+            <div class="help-block">
                 <h3>Пожелания и ошибки</h3>
                 <p>Если есть пожелания по улучшению или где-то была найдена ошибка — можно написать автору напрямую: <a href="https://vk.ru/mefgerkoks" target="_blank">vk.ru/mefgerkoks</a>.</p>
             </div>
@@ -800,7 +841,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const themeToggleBtn = document.getElementById('theme-toggle');
         const currentTheme = localStorage.getItem('nfs_theme');
@@ -843,6 +884,7 @@
         const matchesCollection = collection(db, "nfs_matches");
         const rosterDocRef = doc(db, "nfs_settings", "roster");
         const liveDocRef = doc(db, "nfs_settings", "live_session");
+        const foldersCollection = collection(db, "nfs_folders");
 
         let currentEnemyGuild = "";
         let currentSessionRounds = [];
@@ -853,6 +895,11 @@
         let playerDatabase = [];
         let droppedState = { 1: false, 2: false, 3: false, 4: false };
         let isLiveBroadcast = false;
+
+        let folders = [];
+        let activeFolderId = 'all'; // all | nofolder | folderId
+        let folderModalMode = 'create'; // create | assign
+        let assigningMatchId = null;
 
         window.switchTab = function(tab) {
             document.getElementById('tab-btn-current').classList.remove('active');
@@ -919,9 +966,16 @@
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
             document.getElementById('live-clock').innerText = `${hours}:${minutes}:${seconds}`;
+
             if (!isSessionActive) {
-                document.getElementById('match-time').value = `${hours}:${minutes}`;
-                document.getElementById('match-date').value = now.toISOString().split('T')[0];
+                const dateInput = document.getElementById('match-date');
+                const timeInput = document.getElementById('match-time');
+                if (!dateInput.matches(':focus')) {
+                    dateInput.value = now.toISOString().split('T')[0];
+                }
+                if (!timeInput.matches(':focus')) {
+                    timeInput.value = `${hours}:${minutes}`;
+                }
             }
         };
         setInterval(window.updateLiveClock, 1000);
@@ -1295,7 +1349,8 @@
                 rounds: currentSessionRounds.length,
                 roundsData: currentSessionRounds,
                 isDrop: currentSessionRounds.some(r => r.isDrop),
-                roster: finalRoster
+                roster: finalRoster,
+                folderId: null
             };
             try {
                 await addDoc(matchesCollection, matchData);
@@ -1312,6 +1367,169 @@
                 switchTab('finished');
             } catch (e) { alert("Ошибка!"); }
         };
+
+        // ================== ПАПКИ ==================
+        function renderFoldersBar() {
+            const bar = document.getElementById('folders-bar');
+            bar.innerHTML = '';
+
+            const makeChip = (id, label, isActive, deletable) => {
+                const chip = document.createElement('div');
+                chip.className = 'folder-chip' + (isActive ? ' active' : '');
+                chip.innerHTML = `<span>${label}</span>` + (deletable ? `<button class="del-folder" onclick="deleteFolder('${id}')">✕</button>` : '');
+                chip.onclick = (e) => {
+                    if (e.target.classList.contains('del-folder')) return;
+                    activeFolderId = id;
+                    renderFoldersBar();
+                    renderFinishedMatches();
+                };
+                return chip;
+            };
+
+            bar.appendChild(makeChip('all', 'Все', activeFolderId === 'all', false));
+            bar.appendChild(makeChip('nofolder', 'Без папки', activeFolderId === 'nofolder', false));
+
+            folders.forEach(f => {
+                bar.appendChild(makeChip(f.id, '📁 ' + f.name, activeFolderId === f.id, true));
+            });
+        }
+
+        window.openCreateFolder = function() {
+            folderModalMode = 'create';
+            assigningMatchId = null;
+            document.getElementById('folderNameInput').value = '';
+            document.getElementById('folderModal').style.display = 'flex';
+            document.getElementById('folderNameInput').focus();
+        };
+
+        window.openAssignFolder = function(matchId) {
+            folderModalMode = 'assign';
+            assigningMatchId = matchId;
+            document.getElementById('folderNameInput').value = '';
+            document.getElementById('folderModal').style.display = 'flex';
+            document.getElementById('folderNameInput').focus();
+        };
+
+        window.confirmFolder = async function() {
+            const name = document.getElementById('folderNameInput').value.trim();
+            if (!name) { alert('Введите название папки'); return; }
+
+            if (folderModalMode === 'create') {
+                try {
+                    await addDoc(foldersCollection, { name, timestamp: Date.now() });
+                } catch (e) { alert('Ошибка создания папки'); }
+            } else if (folderModalMode === 'assign' && assigningMatchId) {
+                // найти папку по имени или создать
+                let folder = folders.find(f => f.name.toLowerCase() === name.toLowerCase());
+                let folderId = folder ? folder.id : null;
+
+                if (!folderId) {
+                    try {
+                        const docRef = await addDoc(foldersCollection, { name, timestamp: Date.now() });
+                        folderId = docRef.id;
+                    } catch (e) { alert('Ошибка создания папки'); return; }
+                }
+
+                try {
+                    await updateDoc(doc(db, "nfs_matches", assigningMatchId), { folderId });
+                } catch (e) { alert('Ошибка переноса матча'); }
+            }
+
+            document.getElementById('folderModal').style.display = 'none';
+        };
+
+        window.deleteFolder = async function(id) {
+            if (!confirm('Удалить папку? Матчи останутся, но без папки.')) return;
+            try {
+                await deleteDoc(doc(db, "nfs_folders", id));
+                // снять folderId у матчей
+                const batch = globalMatches.filter(m => m.folderId === id);
+                for (const m of batch) {
+                    await updateDoc(doc(db, "nfs_matches", m.id), { folderId: null });
+                }
+                if (activeFolderId === id) activeFolderId = 'all';
+            } catch (e) { alert('Ошибка удаления папки'); }
+        };
+
+        // ================== ЗАВЕРШЕННЫЕ ==================
+        function renderFinishedMatches() {
+            const historyList = document.getElementById('finished-history-list');
+            historyList.innerHTML = '';
+
+            let filtered = globalMatches;
+            if (activeFolderId === 'nofolder') {
+                filtered = globalMatches.filter(m => !m.folderId);
+            } else if (activeFolderId !== 'all') {
+                filtered = globalMatches.filter(m => m.folderId === activeFolderId);
+            }
+
+            if (filtered.length === 0) {
+                historyList.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px;">Нет матчей</div>';
+                return;
+            }
+
+            // если all — группируем по папкам
+            if (activeFolderId === 'all') {
+                // без папки
+                const noFolder = filtered.filter(m => !m.folderId);
+                if (noFolder.length > 0) {
+                    const hdr = document.createElement('div');
+                    hdr.className = 'folder-header';
+                    hdr.innerText = 'Без папки';
+                    historyList.appendChild(hdr);
+                    noFolder.forEach(match => historyList.appendChild(createMatchElement(match)));
+                }
+                folders.forEach(f => {
+                    const arr = filtered.filter(m => m.folderId === f.id);
+                    if (arr.length > 0) {
+                        const hdr = document.createElement('div');
+                        hdr.className = 'folder-header';
+                        hdr.innerText = '📁 ' + f.name;
+                        historyList.appendChild(hdr);
+                        arr.forEach(match => historyList.appendChild(createMatchElement(match)));
+                    }
+                });
+            } else {
+                filtered.forEach(match => historyList.appendChild(createMatchElement(match)));
+            }
+        }
+
+        function createMatchElement(match) {
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            const dateObj = new Date(match.date);
+            const formattedDate = dateObj.toLocaleDateString('ru-RU');
+
+            let winIcon = match.scoreNfs > match.scoreEnemy ? '<span style="color:gold">🏆</span>' : (match.scoreNfs < match.scoreEnemy ? '<span style="color:gray">💀</span>' : '<span style="color:orange">🔥</span>');
+
+            item.innerHTML = `
+                <div class="history-main-row" onclick="toggleAccordion(event, '${match.id}')">
+                    <div class="history-info">
+                        <div class="history-date">${formattedDate} (${match.rounds} р.)</div>
+                        <div class="history-matchup">${winIcon} NFS vs ${match.enemy}</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="history-score">${match.scoreNfs} : ${match.scoreEnemy}</div>
+                        <div id="icon-${match.id}" style="color:var(--text-muted); font-size:12px;">▼</div>
+                    </div>
+                </div>
+                <div class="accordion-content" id="acc-${match.id}">
+                    ${match.isDrop ? '<div class="history-note">Были вылеты</div>' : ''}
+                    <div class="history-roster" style="margin-top:10px;">
+                        <span>Состав:</span> ${match.roster || 'Не указан'}
+                    </div>
+                    <div class="history-controls">
+                        <button class="ctrl-btn" onclick="openEditRoster('${match.id}')">✏️ Изменить</button>
+                        <button class="ctrl-btn" onclick="viewRounds('${match.id}')">👁️ Раунды</button>
+                        <button class="ctrl-btn" onclick="copyMatchToClipboard('${match.id}')">📋 Скопировать</button>
+                        <button class="ctrl-btn" onclick="downloadMatchTXT('${match.id}')">⬇️ Скачать</button>
+                        <button class="ctrl-btn" onclick="openAssignFolder('${match.id}')">📁 В папку</button>
+                        <button class="ctrl-btn delete-btn" onclick="deleteMatch('${match.id}')">🗑️ Удалить</button>
+                    </div>
+                </div>
+            `;
+            return item;
+        }
 
         window.openEditRoster = function(id) {
             editingMatchId = id;
@@ -1390,47 +1608,28 @@
             const q = query(matchesCollection, orderBy("timestamp", "desc"));
             onSnapshot(q, (snapshot) => {
                 globalMatches = [];
-                const historyList = document.getElementById('finished-history-list');
-                historyList.innerHTML = '';
                 snapshot.forEach((docSnap) => {
                     const match = docSnap.data();
                     match.id = docSnap.id;
                     globalMatches.push(match);
-
-                    const item = document.createElement('div');
-                    item.className = 'history-item';
-                    const dateObj = new Date(match.date);
-                    const formattedDate = dateObj.toLocaleDateString('ru-RU');
-
-                    let winIcon = match.scoreNfs > match.scoreEnemy ? '<span style="color:gold">🏆</span>' : (match.scoreNfs < match.scoreEnemy ? '<span style="color:gray">💀</span>' : '<span style="color:orange">🔥</span>');
-
-                    item.innerHTML = `
-                        <div class="history-main-row" onclick="toggleAccordion(event, '${match.id}')">
-                            <div class="history-info">
-                                <div class="history-date">${formattedDate} (${match.rounds} р.)</div>
-                                <div class="history-matchup">${winIcon} NFS vs ${match.enemy}</div>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <div class="history-score">${match.scoreNfs} : ${match.scoreEnemy}</div>
-                                <div id="icon-${match.id}" style="color:var(--text-muted); font-size:12px;">▼</div>
-                            </div>
-                        </div>
-                        <div class="accordion-content" id="acc-${match.id}">
-                            ${match.isDrop ? '<div class="history-note">Были вылеты</div>' : ''}
-                            <div class="history-roster" style="margin-top:10px;">
-                                <span>Состав:</span> ${match.roster || 'Не указан'}
-                            </div>
-                            <div class="history-controls">
-                                <button class="ctrl-btn" onclick="openEditRoster('${match.id}')">✏️ Изменить</button>
-                                <button class="ctrl-btn" onclick="viewRounds('${match.id}')">👁️ Раунды</button>
-                                <button class="ctrl-btn" onclick="copyMatchToClipboard('${match.id}')">📋 Скопировать</button>
-                                <button class="ctrl-btn" onclick="downloadMatchTXT('${match.id}')">⬇️ Скачать</button>
-                                <button class="ctrl-btn delete-btn" onclick="deleteMatch('${match.id}')">🗑️ Удалить</button>
-                            </div>
-                        </div>
-                    `;
-                    historyList.appendChild(item);
                 });
+                renderFinishedMatches();
+            }, (error) => {
+                console.error("Firestore error:", error);
+                alert("Ошибка чтения базы: " + error.message + "\nПроверь правила Firestore (allow read, write: if true).");
+            });
+        }
+
+        function loadFolders() {
+            onSnapshot(foldersCollection, (snapshot) => {
+                folders = [];
+                snapshot.forEach(docSnap => {
+                    folders.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                renderFoldersBar();
+                if (document.getElementById('tab-finished').classList.contains('active')) {
+                    renderFinishedMatches();
+                }
             });
         }
 
@@ -1485,6 +1684,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             await loadPlayersFromFirebase();
+            loadFolders();
             loadFinishedHistory();
         });
     </script>
